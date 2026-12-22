@@ -1,0 +1,283 @@
+import type { Campaign, DemoState, LedgerEvent } from './types';
+
+export const FEE_BPS = 20; // 0.20% demo taker fee
+export const FEE_RATE = FEE_BPS / 10_000;
+export const GAS_PER_USE_INJ = 0.0000104; // ~65k gas * 0.16 gwei
+export const INJ_PRICE = 23;
+export const DAY = 86_400_000;
+
+export const USER_ADDRESS = '0x7A3f4C8b9D2e5F1a6B3c0D7e8F4a2B6c9D1e9C2e';
+export const DEMO_CONTRACT = '0x5FbD8c2A1e4B7d9C3a6F0E2b8D1c4A7f9E3B0aa3';
+
+export const NETWORK = {
+  name: 'Injective Testnet',
+  chainId: '1439',
+  gasPriceGwei: '0.16',
+  rpc: 'https://k8s.testnet.json-rpc.injective.network/',
+  explorer: 'https://testnet.blockscout.injective.network/',
+};
+
+export const PRICE_SERIES = [
+  22.42, 22.68, 22.51, 22.87, 22.74, 23.06, 22.91, 23.18, 23.02, 22.88, 23.11, 23.0,
+];
+
+const HASH_TAIL = 'a3f9c2e4b18d6a1f0e5c8d3b7f24a6c9e1d39c2e7b4f1a6d8c0e2f5b7a9d3c6e';
+
+export function seedHash(index: number): string {
+  const prefix = index.toString(16).padStart(8, '0');
+  return `0x${(prefix + HASH_TAIL).slice(0, 64)}`;
+}
+
+function buildCampaigns(now: number): Campaign[] {
+  return [
+    {
+      id: 1,
+      name: '新手体验券',
+      partner: 'SparkPass Genesis',
+      sponsor: 'Injective 生态新手计划',
+      description: '第一次来 Injective？这张券请你体验第一笔链上交易。',
+      freeGasUses: 3,
+      rebateBps: 2000,
+      expiry: now + 7 * DAY,
+      claimLimit: 500,
+      claimedCount: 128,
+      usedCount: 74,
+      rebateCapPerUser: 2,
+      gasBudget: 0.02,
+      gasSpent: 74 * GAS_PER_USE_INJ,
+      rebateBudget: 300,
+      rebateSpent: 86.4,
+      active: true,
+      theme: 'cyan',
+      tag: '新手必领',
+      dailyClaims: [12, 18, 22, 26, 19, 31, 0],
+      dailyUses: [4, 9, 13, 16, 11, 21, 0],
+    },
+    {
+      id: 2,
+      name: 'Helix 首单券',
+      partner: 'Helix DEX',
+      sponsor: 'Helix',
+      description: '首单手续费返现 30%，体验 Injective 订单簿的速度。',
+      freeGasUses: 2,
+      rebateBps: 3000,
+      expiry: now + 14 * DAY,
+      claimLimit: 300,
+      claimedCount: 86,
+      usedCount: 41,
+      rebateCapPerUser: 5,
+      gasBudget: 0.02,
+      gasSpent: 41 * GAS_PER_USE_INJ,
+      rebateBudget: 500,
+      rebateSpent: 118.5,
+      active: true,
+      theme: 'violet',
+      tag: '返现最高',
+      dailyClaims: [8, 11, 14, 17, 12, 24, 0],
+      dailyUses: [3, 5, 8, 9, 6, 10, 0],
+    },
+    {
+      id: 3,
+      name: 'RWA 体验券',
+      partner: 'RWA Markets',
+      sponsor: 'Injective RWA',
+      description: '一键体验 RWA 交易，Gas 与手续费都有补贴。',
+      freeGasUses: 1,
+      rebateBps: 1500,
+      expiry: now + 3 * DAY,
+      claimLimit: 200,
+      claimedCount: 54,
+      usedCount: 19,
+      rebateCapPerUser: 1.5,
+      gasBudget: 0.02,
+      gasSpent: 19 * GAS_PER_USE_INJ,
+      rebateBudget: 150,
+      rebateSpent: 21.3,
+      active: true,
+      theme: 'amber',
+      tag: '限时 3 天',
+      dailyClaims: [6, 9, 11, 13, 8, 7, 0],
+      dailyUses: [2, 3, 4, 5, 3, 2, 0],
+    },
+  ];
+}
+
+function buildSeedEvents(now: number): LedgerEvent[] {
+  const events: LedgerEvent[] = [];
+  let n = 100;
+
+  const push = (e: Omit<LedgerEvent, 'id' | 'txHash'> & { txHash?: string }) => {
+    n += 1;
+    events.push({ ...e, id: `seed-${n}`, txHash: e.txHash ?? seedHash(n) });
+  };
+
+  // Trade group: 0x3B0e…D912 on Helix 首单券
+  const tx2 = seedHash(2);
+  push({
+    type: 'trade',
+    block: 18392096,
+    txHash: tx2,
+    timestamp: now - 5 * 60_000,
+    campaignId: 2,
+    user: '0x3B0e7A51c2F84d19a6E0b3C7D5f8A1e2D912',
+    title: 'TradeSettled',
+    detail: '在「Helix 首单券」完成一笔 $1,280.00 买入交易',
+    amount: '手续费 $2.56',
+    tone: 'neutral',
+  });
+  push({
+    type: 'rebate',
+    block: 18392096,
+    txHash: tx2,
+    timestamp: now - 5 * 60_000,
+    campaignId: 2,
+    user: '0x3B0e7A51c2F84d19a6E0b3C7D5f8A1e2D912',
+    title: 'RebatePaid',
+    detail: '手续费返现 30% 已到账',
+    amount: '+$0.77',
+    tone: 'plus',
+  });
+  push({
+    type: 'gas',
+    block: 18392096,
+    txHash: tx2,
+    timestamp: now - 5 * 60_000,
+    campaignId: 2,
+    user: '0x3B0e7A51c2F84d19a6E0b3C7D5f8A1e2D912',
+    title: 'GasSponsored',
+    detail: '中继器代付 Gas，由活动预算报销',
+    amount: '0.0000104 INJ',
+    tone: 'neutral',
+  });
+
+  push({
+    type: 'claim',
+    block: 18392101,
+    timestamp: now - 2 * 60_000,
+    campaignId: 1,
+    user: '0x91c24F7b8E3a5D60c1B9e2A4d7F3c8E64A7f',
+    title: 'CouponClaimed',
+    detail: '0x91c2…4A7f 领取了「新手体验券」',
+    amount: '1 张 SBT',
+    tone: 'neutral',
+  });
+
+  push({
+    type: 'claim',
+    block: 18392071,
+    timestamp: now - 9 * 60_000,
+    campaignId: 1,
+    user: '0x5C77a1D9e4B2f803c6A0d5E7b9F1c2D3E3A1',
+    title: 'CouponClaimed',
+    detail: '0x5C77…E3A1 领取了「新手体验券」',
+    amount: '1 张 SBT',
+    tone: 'neutral',
+  });
+
+  // Trade group: 0x8D19…B6F0 on 新手体验券
+  const tx4 = seedHash(4);
+  push({
+    type: 'trade',
+    block: 18392042,
+    txHash: tx4,
+    timestamp: now - 14 * 60_000,
+    campaignId: 1,
+    user: '0x8D19f3A6c0E7b245d9F1a8C4e6B2d7A3B6F0',
+    title: 'TradeSettled',
+    detail: '在「新手体验券」完成一笔 $640.00 买入交易',
+    amount: '手续费 $1.28',
+    tone: 'neutral',
+  });
+  push({
+    type: 'rebate',
+    block: 18392042,
+    txHash: tx4,
+    timestamp: now - 14 * 60_000,
+    campaignId: 1,
+    user: '0x8D19f3A6c0E7b245d9F1a8C4e6B2d7A3B6F0',
+    title: 'RebatePaid',
+    detail: '手续费返现 20% 已到账',
+    amount: '+$0.26',
+    tone: 'plus',
+  });
+  push({
+    type: 'gas',
+    block: 18392042,
+    txHash: tx4,
+    timestamp: now - 14 * 60_000,
+    campaignId: 1,
+    user: '0x8D19f3A6c0E7b245d9F1a8C4e6B2d7A3B6F0',
+    title: 'GasSponsored',
+    detail: '中继器代付 Gas，由活动预算报销',
+    amount: '0.0000104 INJ',
+    tone: 'neutral',
+  });
+
+  push({
+    type: 'campaign',
+    block: 18391960,
+    timestamp: now - 2 * 3600_000,
+    campaignId: 3,
+    title: 'CampaignCreated',
+    detail: 'Injective RWA 发布了「RWA 体验券」',
+    amount: '200 张 · 返现 15%',
+    tone: 'neutral',
+  });
+  push({
+    type: 'campaign',
+    block: 18391955,
+    timestamp: now - 3 * 3600_000,
+    campaignId: 2,
+    title: 'CampaignCreated',
+    detail: 'Helix 发布了「Helix 首单券」',
+    amount: '300 张 · 返现 30%',
+    tone: 'neutral',
+  });
+  push({
+    type: 'claim',
+    block: 18391880,
+    timestamp: now - 4 * 3600_000,
+    campaignId: 3,
+    user: '0x2A6f9B1c4D7e0F3a6B9c2D5e8F1a4B7cC4D8',
+    title: 'CouponClaimed',
+    detail: '0x2A6f…C4D8 领取了「RWA 体验券」',
+    amount: '1 张 SBT',
+    tone: 'neutral',
+  });
+  push({
+    type: 'claim',
+    block: 18391844,
+    timestamp: now - 5 * 3600_000,
+    campaignId: 2,
+    user: '0xB4E27C9a1F6d3B8e0A5c2D7f4E9b1C6a19A6',
+    title: 'CouponClaimed',
+    detail: '0xB4E2…19A6 领取了「Helix 首单券」',
+    amount: '1 张 SBT',
+    tone: 'neutral',
+  });
+
+  return events.sort((a, b) => b.block - a.block || a.id.localeCompare(b.id));
+}
+
+export function createSeedState(): DemoState {
+  const now = Date.now();
+  return {
+    view: 'home',
+    campaigns: buildCampaigns(now),
+    coupons: [],
+    user: {
+      address: USER_ADDRESS,
+      usdc: 1000,
+      inj: 0,
+      mockInj: 0,
+      totalRebate: 0,
+      totalGasSaved: 0,
+    },
+    events: buildSeedEvents(now),
+    block: 18392104,
+    price: INJ_PRICE,
+    tradeCouponId: null,
+  };
+}
+
+export const THEME_ORDER: Array<Campaign['theme']> = ['cyan', 'violet', 'amber'];

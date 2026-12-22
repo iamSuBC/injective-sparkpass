@@ -1,0 +1,193 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" font-family="'Space Grotesk','Noto Sans SC','PingFang SC','Microsoft YaHei',Arial,sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#070b18"/>
+      <stop offset="1" stop-color="#05070f"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="0.15" cy="0.05" r="0.7">
+      <stop offset="0" stop-color="#4f8cff" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#4f8cff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="0.9" cy="0.2" r="0.6">
+      <stop offset="0" stop-color="#38e1ff" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#38e1ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow3" cx="0.55" cy="1.05" r="0.55">
+      <stop offset="0" stop-color="#7c5cff" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#7c5cff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4f8cff"/>
+      <stop offset="1" stop-color="#38e1ff"/>
+    </linearGradient>
+    <linearGradient id="t1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12203f"/>
+      <stop offset="1" stop-color="#0a1122"/>
+    </linearGradient>
+    <linearGradient id="t2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1a1840"/>
+      <stop offset="1" stop-color="#0c0f24"/>
+    </linearGradient>
+    <linearGradient id="t3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2a1e12"/>
+      <stop offset="1" stop-color="#120f0a"/>
+    </linearGradient>
+    <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse">
+      <path d="M64 0H0V64" fill="none" stroke="#94b2ff" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <rect width="1280" height="640" fill="url(#grid)"/>
+  <rect width="1280" height="640" fill="url(#glow1)"/>
+  <rect width="1280" height="640" fill="url(#glow2)"/>
+  <rect width="1280" height="640" fill="url(#glow3)"/>
+
+  <!-- brand -->
+  <g transform="translate(64,52)">
+    <rect width="42" height="42" rx="12" fill="#0a1022" stroke="url(#grad)" stroke-opacity="0.6"/>
+    <path d="M23.6 7 12.4 23.4h8l-1.3 11.8L30.3 18.6h-7.7L23.6 7Z" fill="url(#grad)"/>
+    <text x="56" y="21" fill="#eef3ff" font-size="21" font-weight="700" letter-spacing="-0.4">SparkPass</text>
+    <text x="56" y="38" fill="#6b7896" font-size="10.5" letter-spacing="2.4">INJECTIVE 体验券 · ONBOARDING PASSES</text>
+  </g>
+
+  <!-- eyebrow -->
+  <g transform="translate(64,148)">
+    <rect width="286" height="32" rx="16" fill="#38e1ff" fill-opacity="0.08" stroke="#38e1ff" stroke-opacity="0.32"/>
+    <circle cx="18" cy="16" r="4" fill="#38e1ff"/>
+    <text x="30" y="20.5" fill="#a9ecff" font-size="11.5" font-weight="600" letter-spacing="1.8">SEASON 0 · BUILT FOR INJECTIVE</text>
+  </g>
+
+  <!-- headline -->
+  <text x="62" y="274" fill="#eef3ff" font-size="84" font-weight="700" letter-spacing="-4">不撒币，</text>
+  <text x="62" y="366" fill="url(#grad)" font-size="84" font-weight="700" letter-spacing="-4">发体验券。</text>
+  <text x="64" y="424" fill="#eef3ff" font-size="25" font-weight="600" letter-spacing="-0.4">Don't airdrop. Drop experience passes.</text>
+  <text x="64" y="462" fill="#9aa8c7" font-size="16">Gas sponsorship + trading-fee rebates, wrapped in an on-chain pass.</text>
+  <text x="64" y="486" fill="#9aa8c7" font-size="16">Users try Injective dApps for free. Projects pay only when a pass is used.</text>
+
+  <!-- chips -->
+  <g transform="translate(64,524)">
+    <g>
+      <rect width="170" height="40" rx="12" fill="#ffffff" fill-opacity="0.04" stroke="#94b2ff" stroke-opacity="0.2"/>
+      <text x="18" y="25" fill="#eef3ff" font-size="13" font-weight="600">免 Gas 体验</text>
+      <text x="112" y="25" fill="#38e1ff" font-size="12">Gas-free</text>
+    </g>
+    <g transform="translate(184,0)">
+      <rect width="190" height="40" rx="12" fill="#ffffff" fill-opacity="0.04" stroke="#94b2ff" stroke-opacity="0.2"/>
+      <text x="18" y="25" fill="#eef3ff" font-size="13" font-weight="600">手续费返现</text>
+      <text x="118" y="25" fill="#ffb454" font-size="12">Fee rebate</text>
+    </g>
+    <g transform="translate(388,0)">
+      <rect width="200" height="40" rx="12" fill="#ffffff" fill-opacity="0.04" stroke="#94b2ff" stroke-opacity="0.2"/>
+      <text x="18" y="25" fill="#eef3ff" font-size="13" font-weight="600">链上 SBT · 按核销付费</text>
+    </g>
+  </g>
+
+  <!-- ticket stage (local area 470 x 516) -->
+  <g transform="translate(748,64)">
+    <!-- glow -->
+    <circle cx="235" cy="250" r="205" fill="#38e1ff" fill-opacity="0.07"/>
+    <circle cx="235" cy="250" r="158" fill="none" stroke="#78b4ff" stroke-opacity="0.14" stroke-dasharray="4 8"/>
+
+    <!-- ticket 1 (cyan) : 278 x 200 -->
+    <g transform="translate(0,4) rotate(-4 139 100)">
+      <rect x="0" y="0" width="278" height="200" rx="20" fill="url(#t1)" stroke="#38e1ff" stroke-opacity="0.34"/>
+      <rect x="0" y="0" width="278" height="200" rx="20" fill="#38e1ff" fill-opacity="0.05"/>
+      <circle cx="14" cy="17" r="3.5" fill="#38e1ff"/>
+      <text x="24" y="21" fill="#38e1ff" font-size="10" font-weight="700" letter-spacing="1.4">SPARKPASS GENESIS</text>
+      <text x="258" y="21" fill="#6b7896" font-size="9.5" text-anchor="end" font-family="monospace">#SP-0001</text>
+      <text x="18" y="58" fill="#eef3ff" font-size="23" font-weight="700" letter-spacing="-0.6">新手体验券</text>
+      <rect x="180" y="39" width="80" height="22" rx="11" fill="#38e1ff" fill-opacity="0.14" stroke="#38e1ff" stroke-opacity="0.36"/>
+      <text x="220" y="54" fill="#38e1ff" font-size="10" text-anchor="middle" font-weight="600">新手必领</text>
+      <text x="18" y="82" fill="#9aa8c7" font-size="11.5">第一次来 Injective？第一笔交易我请。</text>
+      <g font-size="11" fill="#9aa8c7">
+        <rect x="18" y="98" width="84" height="26" rx="8" fill="#ffffff" fill-opacity="0.05" stroke="#ffffff" stroke-opacity="0.08"/>
+        <text x="28" y="115">免 Gas <tspan fill="#eef3ff" font-weight="700">×3</tspan></text>
+        <rect x="108" y="98" width="118" height="26" rx="8" fill="#ffffff" fill-opacity="0.05" stroke="#ffffff" stroke-opacity="0.08"/>
+        <text x="118" y="115">手续费返现 <tspan fill="#eef3ff" font-weight="700">20%</tspan></text>
+      </g>
+      <line x1="18" y1="144" x2="260" y2="144" stroke="#94b2ff" stroke-opacity="0.25" stroke-dasharray="4 5"/>
+      <text x="18" y="168" fill="#eef3ff" font-size="11.5" font-weight="600">Injective 生态新手计划</text>
+      <text x="18" y="185" fill="#6b7896" font-size="10">剩 6 天 · 已领 128 / 500</text>
+      <rect x="190" y="160" width="70" height="28" rx="9" fill="#38e1ff"/>
+      <text x="225" y="178" fill="#04121c" font-size="11.5" font-weight="700" text-anchor="middle">立即领取</text>
+    </g>
+
+    <!-- ticket 2 (violet) -->
+    <g transform="translate(192,74) rotate(4 139 100)">
+      <rect x="0" y="0" width="278" height="200" rx="20" fill="url(#t2)" stroke="#a78bfa" stroke-opacity="0.36"/>
+      <rect x="0" y="0" width="278" height="200" rx="20" fill="#a78bfa" fill-opacity="0.05"/>
+      <circle cx="14" cy="17" r="3.5" fill="#a78bfa"/>
+      <text x="24" y="21" fill="#a78bfa" font-size="10" font-weight="700" letter-spacing="1.4">HELIX DEX</text>
+      <text x="258" y="21" fill="#6b7896" font-size="9.5" text-anchor="end" font-family="monospace">#SP-0002</text>
+      <text x="18" y="58" fill="#eef3ff" font-size="23" font-weight="700" letter-spacing="-0.6">Helix 首单券</text>
+      <rect x="180" y="39" width="80" height="22" rx="11" fill="#a78bfa" fill-opacity="0.16" stroke="#a78bfa" stroke-opacity="0.4"/>
+      <text x="220" y="54" fill="#c4b5fd" font-size="10" text-anchor="middle" font-weight="600">返现最高</text>
+      <text x="18" y="82" fill="#9aa8c7" font-size="11.5">首单手续费返现 30%，体验订单簿的速度。</text>
+      <g font-size="11" fill="#9aa8c7">
+        <rect x="18" y="98" width="84" height="26" rx="8" fill="#ffffff" fill-opacity="0.05" stroke="#ffffff" stroke-opacity="0.08"/>
+        <text x="28" y="115">免 Gas <tspan fill="#eef3ff" font-weight="700">×2</tspan></text>
+        <rect x="108" y="98" width="118" height="26" rx="8" fill="#ffffff" fill-opacity="0.05" stroke="#ffffff" stroke-opacity="0.08"/>
+        <text x="118" y="115">手续费返现 <tspan fill="#eef3ff" font-weight="700">30%</tspan></text>
+      </g>
+      <line x1="18" y1="144" x2="260" y2="144" stroke="#94b2ff" stroke-opacity="0.25" stroke-dasharray="4 5"/>
+      <text x="18" y="168" fill="#eef3ff" font-size="11.5" font-weight="600">Helix</text>
+      <text x="18" y="185" fill="#6b7896" font-size="10">剩 13 天 · 已领 86 / 300</text>
+      <rect x="190" y="160" width="70" height="28" rx="9" fill="#a78bfa"/>
+      <text x="225" y="178" fill="#120c24" font-size="11.5" font-weight="700" text-anchor="middle">立即领取</text>
+    </g>
+
+    <!-- ticket 3 (amber) -->
+    <g transform="translate(40,300) rotate(-1.5 139 100)">
+      <rect x="0" y="0" width="278" height="200" rx="20" fill="url(#t3)" stroke="#ffb454" stroke-opacity="0.36"/>
+      <rect x="0" y="0" width="278" height="200" rx="20" fill="#ffb454" fill-opacity="0.05"/>
+      <circle cx="14" cy="17" r="3.5" fill="#ffb454"/>
+      <text x="24" y="21" fill="#ffb454" font-size="10" font-weight="700" letter-spacing="1.4">RWA MARKETS</text>
+      <text x="258" y="21" fill="#6b7896" font-size="9.5" text-anchor="end" font-family="monospace">#SP-0003</text>
+      <text x="18" y="58" fill="#eef3ff" font-size="23" font-weight="700" letter-spacing="-0.6">RWA 体验券</text>
+      <rect x="180" y="39" width="80" height="22" rx="11" fill="#ffb454" fill-opacity="0.16" stroke="#ffb454" stroke-opacity="0.4"/>
+      <text x="220" y="54" fill="#ffb454" font-size="10" text-anchor="middle" font-weight="600">限时 3 天</text>
+      <text x="18" y="82" fill="#9aa8c7" font-size="11.5">一键体验 RWA 交易，Gas 也有补贴。</text>
+      <g font-size="11" fill="#9aa8c7">
+        <rect x="18" y="98" width="84" height="26" rx="8" fill="#ffffff" fill-opacity="0.05" stroke="#ffffff" stroke-opacity="0.08"/>
+        <text x="28" y="115">免 Gas <tspan fill="#eef3ff" font-weight="700">×1</tspan></text>
+        <rect x="108" y="98" width="118" height="26" rx="8" fill="#ffffff" fill-opacity="0.05" stroke="#ffffff" stroke-opacity="0.08"/>
+        <text x="118" y="115">手续费返现 <tspan fill="#eef3ff" font-weight="700">15%</tspan></text>
+      </g>
+      <line x1="18" y1="144" x2="260" y2="144" stroke="#94b2ff" stroke-opacity="0.25" stroke-dasharray="4 5"/>
+      <text x="18" y="168" fill="#eef3ff" font-size="11.5" font-weight="600">Injective RWA</text>
+      <text x="18" y="185" fill="#6b7896" font-size="10">剩 2 天 · 已领 54 / 200</text>
+      <rect x="190" y="160" width="70" height="28" rx="9" fill="#ffb454"/>
+      <text x="225" y="178" fill="#221405" font-size="11.5" font-weight="700" text-anchor="middle">立即领取</text>
+    </g>
+
+    <!-- floating chips -->
+    <g>
+      <rect x="302" y="8" width="150" height="46" rx="14" fill="#0a1020" fill-opacity="0.96" stroke="#94b2ff" stroke-opacity="0.25"/>
+      <circle cx="326" cy="31" r="13" fill="#ffb454" fill-opacity="0.14"/>
+      <text x="326" y="35" fill="#ffb454" font-size="13" text-anchor="middle" font-weight="700">$</text>
+      <text x="348" y="27" fill="#6b7896" font-size="9.5" font-family="monospace">RebatePaid</text>
+      <text x="348" y="43" fill="#ffb454" font-size="12.5" font-weight="700">+$0.40 USDC</text>
+    </g>
+    <g>
+      <rect x="0" y="234" width="162" height="46" rx="14" fill="#0a1020" fill-opacity="0.96" stroke="#94b2ff" stroke-opacity="0.25"/>
+      <circle cx="24" cy="257" r="13" fill="#38e1ff" fill-opacity="0.14"/>
+      <text x="24" y="261" fill="#38e1ff" font-size="12" text-anchor="middle" font-weight="700">G</text>
+      <text x="46" y="253" fill="#6b7896" font-size="9.5" font-family="monospace">GasSponsored</text>
+      <text x="46" y="269" fill="#eef3ff" font-size="12.5" font-weight="700">0.0000104 INJ</text>
+    </g>
+    <g>
+      <rect x="308" y="462" width="150" height="46" rx="14" fill="#0a1020" fill-opacity="0.96" stroke="#94b2ff" stroke-opacity="0.25"/>
+      <circle cx="332" cy="485" r="13" fill="#a78bfa" fill-opacity="0.16"/>
+      <text x="332" y="489" fill="#c4b5fd" font-size="11" text-anchor="middle" font-weight="700">SBT</text>
+      <text x="354" y="481" fill="#6b7896" font-size="9.5" font-family="monospace">CouponClaimed</text>
+      <text x="354" y="497" fill="#eef3ff" font-size="12.5" font-weight="700">1 张 · 已上链</text>
+    </g>
+  </g>
+
+  <!-- bottom bar -->
+  <g transform="translate(64,598)">
+    <text x="0" y="12" fill="#6b7896" font-size="11.5" letter-spacing="1.2">0.16 GWEI GAS · 0.59S FINALITY · 40% FEE RECIPIENT SHARE · 100% ON-CHAIN REDEMPTION</text>
+    <text x="1152" y="12" fill="#6b7896" font-size="11.5" text-anchor="end">github.com/iamSuBC/injective-sparkpass</text>
+  </g>
+</svg>

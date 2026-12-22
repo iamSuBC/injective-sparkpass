@@ -1,0 +1,10 @@
+.DS_Store
+*.log
+node_modules/
+dist/
+web/.vite/
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+contracts/.env
+.workbuddy-ai/
