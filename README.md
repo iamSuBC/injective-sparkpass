@@ -4,6 +4,10 @@
 
 **简体中文** | [English](README.en.md)
 
+[![CI](https://github.com/iamSuBC/injective-sparkpass/actions/workflows/ci.yml/badge.svg)](https://github.com/iamSuBC/injective-sparkpass/actions/workflows/ci.yml) [![Live demo](https://img.shields.io/badge/live_demo-iamsubc.github.io%2Finjective--sparkpass-38e1ff)](https://iamsubc.github.io/injective-sparkpass/)
+
+🔗 **在线演示（免安装）：https://iamsubc.github.io/injective-sparkpass/**
+
 SparkPass 把 Gas 补贴和手续费返现做成一张链上券：新用户零成本体验 Injective dApp，项目方按核销付费。
 
 ![SparkPass 封面](docs/cover.svg)
@@ -41,6 +45,8 @@ Gas 费              ≈ 0.0000104 INJ ≈ $0.0002  → 券抵扣（免 1 次）
 ```
 
 ## 演示（web/）
+
+**在线版：<https://iamsubc.github.io/injective-sparkpass/>**（GitHub Pages，每次 push 自动部署）
 
 零配置、纯前端、模拟账本，规则与合约一致。五个页面：
 
@@ -122,13 +128,17 @@ forge script script/Deploy.s.sol \
 │   └── script/Deploy.s.sol, local-demo.sh
 ├── web/                       # Vite + React + TypeScript 演示应用
 │   └── src/...
+├── .github/workflows/
+│   ├── ci.yml                 # forge test + web build
+│   └── deploy-pages.yml       # 自动部署 web 演示到 GitHub Pages
 ├── docs/
 │   ├── cover.svg, flow.svg    # 双语封面 / 流程图
 │   ├── research.md            # 费用机制 / 竞品 / 调研来源
 │   ├── share-copy.md          # 社区分享文案（可直接发 X）
 │   └── screenshots/
 ├── README.md                  # 中文
-└── README.en.md               # English
+├── README.en.md               # English
+└── LICENSE                    # MIT
 ```
 
 ## 风险与边界（诚实版）
@@ -151,3 +161,5 @@ forge script script/Deploy.s.sol \
 ---
 
 调研来源与数据见 [docs/research.md](docs/research.md)。社区分享文案见 [docs/share-copy.md](docs/share-copy.md)。
+
+License: [MIT](LICENSE)

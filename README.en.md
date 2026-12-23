@@ -4,6 +4,10 @@
 
 简体中文 | **English** · [阅读中文版](README.md)
 
+[![CI](https://github.com/iamSuBC/injective-sparkpass/actions/workflows/ci.yml/badge.svg)](https://github.com/iamSuBC/injective-sparkpass/actions/workflows/ci.yml) [![Live demo](https://img.shields.io/badge/live_demo-iamsubc.github.io%2Finjective--sparkpass-38e1ff)](https://iamsubc.github.io/injective-sparkpass/)
+
+🔗 **Live demo (no install): https://iamsubc.github.io/injective-sparkpass/**
+
 SparkPass turns gas sponsorship and trading-fee rebates into a single on-chain pass: new users try Injective dApps at zero cost, and projects pay only when a pass is actually redeemed.
 
 ![SparkPass cover](docs/cover.svg)
@@ -41,6 +45,8 @@ Net paid              $500.80
 ```
 
 ## Demo (`web/`)
+
+**Live: <https://iamsubc.github.io/injective-sparkpass/>** (GitHub Pages, redeployed on every push)
 
 Zero config, pure frontend, simulated ledger, rules identical to the contract. Five pages:
 
@@ -122,13 +128,17 @@ forge script script/Deploy.s.sol \
 │   └── script/Deploy.s.sol, local-demo.sh
 ├── web/                       # Vite + React + TypeScript demo app
 │   └── src/...
+├── .github/workflows/
+│   ├── ci.yml                 # forge test + web build
+│   └── deploy-pages.yml       # auto-deploy the web demo to GitHub Pages
 ├── docs/
 │   ├── cover.svg, flow.svg    # bilingual cover & flow diagram
 │   ├── research.md            # fee mechanics / competitors / sources (zh)
 │   ├── share-copy.md          # community share copy, ready to post on X (zh)
 │   └── screenshots/
 ├── README.md                  # 中文
-└── README.en.md               # English
+├── README.en.md               # English
+└── LICENSE                    # MIT
 ```
 
 ## Risks and boundaries (honest version)
@@ -151,3 +161,5 @@ forge script script/Deploy.s.sol \
 ---
 
 Research data and sources: [docs/research.md](docs/research.md) (Chinese). Community share copy: [docs/share-copy.md](docs/share-copy.md) (Chinese).
+
+License: [MIT](LICENSE)
