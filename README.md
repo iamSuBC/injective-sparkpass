@@ -114,7 +114,7 @@ forge script script/Deploy.s.sol \
 ```
 
 - 测试网 EVM：Chain ID `1439`，RPC `https://k8s.testnet.json-rpc.injective.network/`；主网 `1776`
-- 测试网水龙头有验证码，需要手动领测试 INJ；测试网 USDC 用 Circle faucet（地址以 Injective 文档为准，未硬编码进仓库）
+- 测试网水龙头有验证码，需要手动领测试 INJ（官方 faucet，或 Google Cloud Web3 Faucet 用 Google 账号登录领取）；测试网 USDC 用 Circle faucet（地址以 Injective 文档为准，未硬编码进仓库）
 - 合约没有使用 precompile，Anvil 与 Injective EVM 行为一致
 
 ## 仓库结构
@@ -134,7 +134,7 @@ forge script script/Deploy.s.sol \
 ├── docs/
 │   ├── cover.svg, flow.svg    # 双语封面 / 流程图
 │   ├── research.md            # 费用机制 / 竞品 / 调研来源
-│   ├── share-copy.md          # 社区分享文案（可直接发 X）
+│   ├── share-copy.md          # 社区分享文案（中英双语，可直接发 X）
 │   └── screenshots/
 ├── README.md                  # 中文
 ├── README.en.md               # English

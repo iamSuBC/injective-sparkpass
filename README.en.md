@@ -114,7 +114,7 @@ forge script script/Deploy.s.sol \
 ```
 
 - Testnet EVM: Chain ID `1439`, RPC `https://k8s.testnet.json-rpc.injective.network/`; mainnet `1776`
-- The testnet faucet is captcha-protected, so test INJ has to be claimed manually; testnet USDC comes from the Circle faucet (address per Injective docs, not hardcoded in this repo)
+- The testnet faucet is captcha-protected, so test INJ has to be claimed manually (official faucet, or Google Cloud Web3 Faucet with a Google login); testnet USDC comes from the Circle faucet (address per Injective docs, not hardcoded in this repo)
 - The contract uses no precompiles, so Anvil and Injective EVM behave the same
 
 ## Repository layout
@@ -134,7 +134,7 @@ forge script script/Deploy.s.sol \
 ├── docs/
 │   ├── cover.svg, flow.svg    # bilingual cover & flow diagram
 │   ├── research.md            # fee mechanics / competitors / sources (zh)
-│   ├── share-copy.md          # community share copy, ready to post on X (zh)
+│   ├── share-copy.md          # community share copy, zh + en, ready to post on X
 │   └── screenshots/
 ├── README.md                  # 中文
 ├── README.en.md               # English
@@ -160,6 +160,6 @@ forge script script/Deploy.s.sol \
 
 ---
 
-Research data and sources: [docs/research.md](docs/research.md) (Chinese). Community share copy: [docs/share-copy.md](docs/share-copy.md) (Chinese).
+Research data and sources: [docs/research.md](docs/research.md) (Chinese). Community share copy: [docs/share-copy.md](docs/share-copy.md) (Chinese + English).
 
 License: [MIT](LICENSE)
