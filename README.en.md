@@ -16,7 +16,7 @@ SparkPass turns gas sponsorship and trading-fee rebates into a single on-chain p
 
 ## Why this exists
 
-After digging into Injective's fee structure, three conclusions stood out (data and sources in [docs/research.md](docs/research.md), Chinese):
+After digging into Injective's fee structure, three conclusions stood out:
 
 1. **Gas is too cheap to "save"**: mainnet and testnet both quote a gas price of `0.16 gwei`; an ERC-20 interaction costs about `0.0000104 INJ` (≈ `$0.0002`). The point of a gas pass is *"a new user can try without buying INJ first"*, not saving money.
 2. **The real value is in the fee rebate**: the Exchange protocol's minimum fee is `0.1%` maker / `0.2%` taker, of which **40% goes to the fee recipient** (set by the relayer/dApp) and 60% goes to buyback & burn. On a $500 trade the fee is $1.00; a 20% rebate is $0.20 — hundreds of times the gas cost.
@@ -133,8 +133,6 @@ forge script script/Deploy.s.sol \
 │   └── deploy-pages.yml       # auto-deploy the web demo to GitHub Pages
 ├── docs/
 │   ├── cover.svg, flow.svg    # bilingual cover & flow diagram
-│   ├── research.md            # fee mechanics / competitors / sources (zh)
-│   ├── share-copy.md          # community share copy, zh + en, ready to post on X
 │   └── screenshots/
 ├── README.md                  # 中文
 ├── README.en.md               # English
@@ -159,7 +157,5 @@ forge script script/Deploy.s.sol \
 5. CypherOS privacy: private pass issuance and rebates (waiting on mainnet and docs)
 
 ---
-
-Research data and sources: [docs/research.md](docs/research.md) (Chinese). Community share copy: [docs/share-copy.md](docs/share-copy.md) (Chinese + English).
 
 License: [MIT](LICENSE)

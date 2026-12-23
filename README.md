@@ -16,7 +16,7 @@ SparkPass 把 Gas 补贴和手续费返现做成一张链上券：新用户零�
 
 ## 为什么做这个
 
-调研 Injective 费用结构后，有三个判断（数据与来源见 [docs/research.md](docs/research.md)）：
+调研 Injective 费用结构后，有三个判断：
 
 1. **Gas 便宜到不值得“省”**：实测主网/测试网 gas price 都是 `0.16 gwei`；一笔 ERC-20 交互约 `0.0000104 INJ`（≈ `$0.0002`）。Gas 券的价值是“新用户不用先买 INJ 就能体验”，不是省钱。
 2. **真正值钱的是手续费返现**：Exchange 协议最低 maker `0.1%` / taker `0.2%`，其中 **40% 固定分给 fee recipient**（由 relayer/dApp 设置），60% 回购销毁。一笔 $500 的交易手续费 $1.00，20% 返现 = $0.20，是 gas 的几百倍。
@@ -133,8 +133,6 @@ forge script script/Deploy.s.sol \
 │   └── deploy-pages.yml       # 自动部署 web 演示到 GitHub Pages
 ├── docs/
 │   ├── cover.svg, flow.svg    # 双语封面 / 流程图
-│   ├── research.md            # 费用机制 / 竞品 / 调研来源
-│   ├── share-copy.md          # 社区分享文案（中英双语，可直接发 X）
 │   └── screenshots/
 ├── README.md                  # 中文
 ├── README.en.md               # English
@@ -159,7 +157,5 @@ forge script script/Deploy.s.sol \
 5. CypherOS 隐私：私密发券与返现（等主网与文档）
 
 ---
-
-调研来源与数据见 [docs/research.md](docs/research.md)。社区分享文案见 [docs/share-copy.md](docs/share-copy.md)。
 
 License: [MIT](LICENSE)
