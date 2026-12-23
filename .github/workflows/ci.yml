@@ -28,6 +28,9 @@ jobs:
           git clone --depth 1 --branch v1.18.0 https://github.com/foundry-rs/forge-std lib/forge-std
           git clone --depth 1 --branch v5.1.0 https://github.com/OpenZeppelin/openzeppelin-contracts lib/openzeppelin-contracts
 
+      - name: Check formatting
+        run: forge fmt --check
+
       - name: Run tests
         run: forge test -vv
 

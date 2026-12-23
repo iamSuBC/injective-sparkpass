@@ -65,7 +65,7 @@ npm run dev        # http://127.0.0.1:5173
 
 更多截图：[领券中心](docs/screenshots/02-claim.png) · [体验交易](docs/screenshots/03-trade.png) · [用券成功](docs/screenshots/04-success.png) · [活动后台](docs/screenshots/05-sponsor.png) · [链上账本](docs/screenshots/06-ledger.png)
 
-> **演示边界**：web 端用前端模拟账本（数据在内存中，刷新即重置），方便零依赖打开；真实链上逻辑在 `contracts/`，已通过测试并在本地 Anvil 链上真实执行。
+> **演示边界**：web 端用前端模拟账本（数据存在浏览器 localStorage，刷新不丢，可在「链上账本」一键重置），方便零依赖打开；真实链上逻辑在 `contracts/`，已通过测试并在本地 Anvil 链上真实执行。
 
 ## 合约（contracts/）
 

@@ -65,7 +65,7 @@ npm run dev        # http://127.0.0.1:5173
 
 More screenshots: [Claim Center](docs/screenshots/02-claim.png) · [Trade Desk](docs/screenshots/03-trade.png) · [Trade success](docs/screenshots/04-success.png) · [Sponsor Dashboard](docs/screenshots/05-sponsor.png) · [Ledger](docs/screenshots/06-ledger.png)
 
-> **Demo boundary**: the web app uses an in-memory simulated ledger (resets on refresh) so it opens with zero dependencies. The real on-chain logic lives in `contracts/` — covered by tests and executed for real on a local Anvil chain.
+> **Demo boundary**: the web app uses a simulated ledger persisted in browser localStorage (survives refresh, one-click reset on the Ledger page) so it opens with zero dependencies. The real on-chain logic lives in `contracts/` — covered by tests and executed for real on a local Anvil chain.
 
 ## Contracts (`contracts/`)
 

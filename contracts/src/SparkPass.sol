@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.24;
 
-import {ERC1155} from "@openzeppelin/contracts/token/ERC1155/ERC1155.sol";
-import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
-import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
-import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
-import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
-import {EIP712} from "@openzeppelin/contracts/utils/cryptography/EIP712.sol";
-import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
+import { ERC1155 } from "@openzeppelin/contracts/token/ERC1155/ERC1155.sol";
+import { IERC20 } from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import { SafeERC20 } from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
+import { Ownable } from "@openzeppelin/contracts/access/Ownable.sol";
+import { ReentrancyGuard } from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+import { EIP712 } from "@openzeppelin/contracts/utils/cryptography/EIP712.sol";
+import { ECDSA } from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
 
 /// @title SparkPass — Injective 生态体验券
 /// @notice 项目方存入 Gas 预算与返现预算，发行不可转让的链上体验券（SBT）。
@@ -118,24 +118,22 @@ contract SparkPass is ERC1155, Ownable, ReentrancyGuard, EIP712 {
     );
     event RebatePaid(uint256 indexed campaignId, address indexed user, uint256 amount);
     event GasSponsored(
-        uint256 indexed campaignId,
-        address indexed user,
-        address indexed relayer,
-        uint256 amount
+        uint256 indexed campaignId, address indexed user, address indexed relayer, uint256 amount
     );
     event CouponExhausted(uint256 indexed campaignId, address indexed user);
     event BudgetWithdrawn(
-        uint256 indexed campaignId,
-        address indexed sponsor,
-        uint256 gasAmount,
-        uint256 rebateAmount
+        uint256 indexed campaignId, address indexed sponsor, uint256 gasAmount, uint256 rebateAmount
     );
 
     // ---------------------------------------------------------------------
     // Constructor
     // ---------------------------------------------------------------------
 
-    constructor(IERC20 usdc_, address initialOwner) ERC1155("") Ownable(initialOwner) EIP712("SparkPass", "1") {
+    constructor(IERC20 usdc_, address initialOwner)
+        ERC1155("")
+        Ownable(initialOwner)
+        EIP712("SparkPass", "1")
+    {
         require(address(usdc_) != address(0), "SparkPass: zero usdc");
         usdc = usdc_;
     }
@@ -144,11 +142,11 @@ contract SparkPass is ERC1155, Ownable, ReentrancyGuard, EIP712 {
     // Campaign lifecycle
     // ---------------------------------------------------------------------
 
-    function createCampaign(
-        CampaignParams calldata p,
-        uint256 gasBudget,
-        uint256 rebateBudget
-    ) external payable returns (uint256 campaignId) {
+    function createCampaign(CampaignParams calldata p, uint256 gasBudget, uint256 rebateBudget)
+        external
+        payable
+        returns (uint256 campaignId)
+    {
         require(bytes(p.name).length > 0 && bytes(p.name).length <= 64, "SparkPass: bad name");
         require(bytes(p.partner).length > 0 && bytes(p.partner).length <= 64, "SparkPass: bad partner");
         require(p.freeGasUses > 0 && p.freeGasUses <= 50, "SparkPass: bad gas uses");
@@ -239,7 +237,7 @@ contract SparkPass is ERC1155, Ownable, ReentrancyGuard, EIP712 {
             usdc.safeTransfer(c.sponsor, rebateLeft);
         }
         if (gasLeft > 0) {
-            (bool ok, ) = payable(c.sponsor).call{value: gasLeft}("");
+            (bool ok,) = payable(c.sponsor).call{ value: gasLeft }("");
             require(ok, "SparkPass: inj transfer failed");
         }
         emit BudgetWithdrawn(campaignId, c.sponsor, gasLeft, rebateLeft);
@@ -267,12 +265,10 @@ contract SparkPass is ERC1155, Ownable, ReentrancyGuard, EIP712 {
     }
 
     /// @dev Coupons are soulbound: only mint (from == 0) and burn (to == 0) are allowed.
-    function _update(
-        address from,
-        address to,
-        uint256[] memory ids,
-        uint256[] memory values
-    ) internal override {
+    function _update(address from, address to, uint256[] memory ids, uint256[] memory values)
+        internal
+        override
+    {
         require(from == address(0) || to == address(0), "SparkPass: coupon is non-transferable");
         super._update(from, to, ids, values);
     }
@@ -285,10 +281,7 @@ contract SparkPass is ERC1155, Ownable, ReentrancyGuard, EIP712 {
     /// @dev Called by an authorized relayer. The relayer pays gas and is reimbursed from the
     ///      campaign gas budget (capped by the user's signed maxGasReimbursement). The user's
     ///      coupon is consumed by one gas use and a share of the fee is rebated in USDC.
-    function settleTradeWithCoupon(
-        TradeParams calldata p,
-        bytes calldata signature
-    ) external nonReentrant {
+    function settleTradeWithCoupon(TradeParams calldata p, bytes calldata signature) external nonReentrant {
         Campaign storage c = _requireCampaign(p.campaignId);
         require(c.active, "SparkPass: campaign paused");
         require(isRelayer[p.campaignId][msg.sender], "SparkPass: not relayer");
@@ -334,7 +327,7 @@ contract SparkPass is ERC1155, Ownable, ReentrancyGuard, EIP712 {
 
         if (gasCost > 0) {
             c.gasSpent += gasCost;
-            (bool ok, ) = payable(msg.sender).call{value: gasCost}("");
+            (bool ok,) = payable(msg.sender).call{ value: gasCost }("");
             require(ok, "SparkPass: gas reimbursement failed");
             emit GasSponsored(p.campaignId, p.user, msg.sender, gasCost);
         }
@@ -368,20 +361,16 @@ contract SparkPass is ERC1155, Ownable, ReentrancyGuard, EIP712 {
     function isCouponUsable(uint256 campaignId, address user) external view returns (bool) {
         Campaign storage c = _campaigns[campaignId];
         UserCoupon storage uc = _coupons[campaignId][user];
-        return
-            c.active &&
-            block.timestamp < c.expiry &&
-            uc.claimed &&
-            uc.gasUsed < c.freeGasUses &&
-            c.gasBudget > c.gasSpent;
+        return c.active && block.timestamp < c.expiry && uc.claimed && uc.gasUsed < c.freeGasUses
+            && c.gasBudget > c.gasSpent;
     }
 
     /// @notice Rebate a user would receive for a given feePaid, after applying caps.
-    function previewRebate(
-        uint256 campaignId,
-        address user,
-        uint256 feePaid
-    ) external view returns (uint256) {
+    function previewRebate(uint256 campaignId, address user, uint256 feePaid)
+        external
+        view
+        returns (uint256)
+    {
         Campaign storage c = _campaigns[campaignId];
         UserCoupon storage uc = _coupons[campaignId][user];
         return _previewRebate(c, uc, feePaid);
@@ -389,21 +378,20 @@ contract SparkPass is ERC1155, Ownable, ReentrancyGuard, EIP712 {
 
     /// @notice EIP-712 digest that the user signs to authorize one coupon use.
     function hashTrade(TradeParams calldata p) public view returns (bytes32) {
-        return
-            _hashTypedDataV4(
-                keccak256(
-                    abi.encode(
-                        TRADE_USE_TYPEHASH,
-                        p.campaignId,
-                        p.user,
-                        p.tradeNotional,
-                        p.feePaid,
-                        p.maxGasReimbursement,
-                        p.nonce,
-                        p.deadline
-                    )
+        return _hashTypedDataV4(
+            keccak256(
+                abi.encode(
+                    TRADE_USE_TYPEHASH,
+                    p.campaignId,
+                    p.user,
+                    p.tradeNotional,
+                    p.feePaid,
+                    p.maxGasReimbursement,
+                    p.nonce,
+                    p.deadline
                 )
-            );
+            )
+        );
     }
 
     function domainSeparator() external view returns (bytes32) {
@@ -419,11 +407,11 @@ contract SparkPass is ERC1155, Ownable, ReentrancyGuard, EIP712 {
         c = _campaigns[campaignId];
     }
 
-    function _previewRebate(
-        Campaign storage c,
-        UserCoupon storage uc,
-        uint256 feePaid
-    ) internal view returns (uint256) {
+    function _previewRebate(Campaign storage c, UserCoupon storage uc, uint256 feePaid)
+        internal
+        view
+        returns (uint256)
+    {
         uint256 rebate = (feePaid * c.rebateBps) / MAX_BPS;
         if (rebate == 0) return 0;
 

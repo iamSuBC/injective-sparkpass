@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.24;
 
-import {Test} from "forge-std/Test.sol";
-import {SparkPass} from "../src/SparkPass.sol";
-import {MockUSDC} from "../src/mocks/MockUSDC.sol";
-import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import { Test } from "forge-std/Test.sol";
+import { SparkPass } from "../src/SparkPass.sol";
+import { MockUSDC } from "../src/mocks/MockUSDC.sol";
+import { IERC20 } from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
 contract SparkPassTest is Test {
     SparkPass internal spark;
@@ -40,16 +40,15 @@ contract SparkPassTest is Test {
     // ---------------------------------------------------------------------
 
     function _params() internal view returns (SparkPass.CampaignParams memory) {
-        return
-            SparkPass.CampaignParams({
-                name: unicode"新手体验券",
-                partner: "SparkPass Genesis",
-                freeGasUses: 3,
-                rebateBps: 2000,
-                expiry: expiry,
-                claimLimit: 500,
-                rebateCapPerUser: 2e6
-            });
+        return SparkPass.CampaignParams({
+            name: unicode"新手体验券",
+            partner: "SparkPass Genesis",
+            freeGasUses: 3,
+            rebateBps: 2000,
+            expiry: expiry,
+            claimLimit: 500,
+            rebateCapPerUser: 2e6
+        });
     }
 
     function _createCampaign() internal returns (uint256 id) {
@@ -59,7 +58,7 @@ contract SparkPassTest is Test {
     function _createCampaignWith(uint256 gasBudget, uint256 rebateBudget) internal returns (uint256 id) {
         vm.startPrank(sponsor);
         usdc.approve(address(spark), type(uint256).max);
-        id = spark.createCampaign{value: gasBudget}(_params(), gasBudget, rebateBudget);
+        id = spark.createCampaign{ value: gasBudget }(_params(), gasBudget, rebateBudget);
         spark.setRelayer(id, relayer, true);
         vm.stopPrank();
     }
@@ -69,23 +68,20 @@ contract SparkPassTest is Test {
         spark.claim(id);
     }
 
-    function _trade(
-        uint256 id,
-        address who,
-        uint256 notional,
-        uint256 feePaid,
-        uint256 nonce
-    ) internal view returns (SparkPass.TradeParams memory) {
-        return
-            SparkPass.TradeParams({
-                campaignId: id,
-                user: who,
-                tradeNotional: notional,
-                feePaid: feePaid,
-                maxGasReimbursement: MAX_GAS_REIMB,
-                nonce: nonce,
-                deadline: block.timestamp + 1 hours
-            });
+    function _trade(uint256 id, address who, uint256 notional, uint256 feePaid, uint256 nonce)
+        internal
+        view
+        returns (SparkPass.TradeParams memory)
+    {
+        return SparkPass.TradeParams({
+            campaignId: id,
+            user: who,
+            tradeNotional: notional,
+            feePaid: feePaid,
+            maxGasReimbursement: MAX_GAS_REIMB,
+            nonce: nonce,
+            deadline: block.timestamp + 1 hours
+        });
     }
 
     function _sign(uint256 pk, SparkPass.TradeParams memory p) internal view returns (bytes memory) {
@@ -131,24 +127,24 @@ contract SparkPassTest is Test {
         p.freeGasUses = 0;
         vm.prank(sponsor);
         vm.expectRevert(bytes("SparkPass: bad gas uses"));
-        spark.createCampaign{value: 0.01 ether}(p, 0.01 ether, 0);
+        spark.createCampaign{ value: 0.01 ether }(p, 0.01 ether, 0);
 
         p = _params();
         p.expiry = uint64(block.timestamp - 1);
         vm.prank(sponsor);
         vm.expectRevert(bytes("SparkPass: expiry in past"));
-        spark.createCampaign{value: 0.01 ether}(p, 0.01 ether, 0);
+        spark.createCampaign{ value: 0.01 ether }(p, 0.01 ether, 0);
 
         p = _params();
         vm.prank(sponsor);
         vm.expectRevert(bytes("SparkPass: bad gas budget"));
-        spark.createCampaign{value: 0.01 ether}(p, 0.02 ether, 0);
+        spark.createCampaign{ value: 0.01 ether }(p, 0.02 ether, 0);
 
         p = _params();
         p.rebateBps = 10_001;
         vm.prank(sponsor);
         vm.expectRevert(bytes("SparkPass: bad rebate bps"));
-        spark.createCampaign{value: 0.01 ether}(p, 0.01 ether, 0);
+        spark.createCampaign{ value: 0.01 ether }(p, 0.01 ether, 0);
     }
 
     function test_FundCampaignOnlySponsor() public {
@@ -156,7 +152,7 @@ contract SparkPassTest is Test {
 
         vm.startPrank(sponsor);
         usdc.approve(address(spark), type(uint256).max);
-        spark.fundCampaign{value: 0.02 ether}(id, 50e6);
+        spark.fundCampaign{ value: 0.02 ether }(id, 50e6);
         vm.stopPrank();
 
         SparkPass.Campaign memory c = spark.getCampaign(id);
@@ -165,7 +161,7 @@ contract SparkPassTest is Test {
 
         vm.prank(stranger);
         vm.expectRevert(bytes("SparkPass: not sponsor"));
-        spark.fundCampaign{value: 0.01 ether}(id, 0);
+        spark.fundCampaign{ value: 0.01 ether }(id, 0);
     }
 
     function test_PauseBlocksClaimAndSettle() public {
@@ -235,7 +231,7 @@ contract SparkPassTest is Test {
         p.claimLimit = 1;
         vm.startPrank(sponsor);
         usdc.approve(address(spark), type(uint256).max);
-        uint256 id = spark.createCampaign{value: GAS_BUDGET}(p, GAS_BUDGET, REBATE_BUDGET);
+        uint256 id = spark.createCampaign{ value: GAS_BUDGET }(p, GAS_BUDGET, REBATE_BUDGET);
         vm.stopPrank();
 
         _claim(id, user);
@@ -341,7 +337,7 @@ contract SparkPassTest is Test {
         p.rebateCapPerUser = 100e6; // per-user cap high enough so the campaign budget binds
         vm.startPrank(sponsor);
         usdc.approve(address(spark), type(uint256).max);
-        uint256 id = spark.createCampaign{value: GAS_BUDGET}(p, GAS_BUDGET, 5e6);
+        uint256 id = spark.createCampaign{ value: GAS_BUDGET }(p, GAS_BUDGET, 5e6);
         spark.setRelayer(id, relayer, true);
         vm.stopPrank();
         _claim(id, user);

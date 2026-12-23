@@ -66,7 +66,15 @@ export default function App() {
             </div>
           </div>
           <p>
-            不撒币，发体验券。演示环境使用模拟账本；合约源码与测试见 <code>contracts/</code>，非投资建议。
+            不撒币，发体验券。演示账本保存在浏览器本地，可在「链上账本」一键重置；合约源码与 27 个测试见{' '}
+            <a
+              href="https://github.com/iamSuBC/injective-sparkpass/tree/main/contracts"
+              target="_blank"
+              rel="noreferrer"
+            >
+              GitHub · contracts/
+            </a>
+            ，非投资建议。
           </p>
           <span className="footer-meta">Season 0 · Injective Testnet 1439</span>
         </div>

@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type {
   ActionResult,
   Campaign,
@@ -29,10 +29,48 @@ function nextId(prefix: string): string {
   return `${prefix}-${randomHex(6)}`;
 }
 
+const STORAGE_KEY = 'sparkpass.demo.v1';
+
+/** Restore the demo from localStorage so a refresh keeps your passes, budgets and ledger. Falls back to a fresh seed. */
+function loadInitialState(): DemoState {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const saved = JSON.parse(raw) as Partial<DemoState> | null;
+      const usable =
+        saved &&
+        Array.isArray(saved.campaigns) &&
+        saved.campaigns.length > 0 &&
+        Array.isArray(saved.coupons) &&
+        Array.isArray(saved.events) &&
+        saved.user &&
+        typeof saved.user.address === 'string' &&
+        typeof saved.user.usdc === 'number' &&
+        typeof saved.block === 'number' &&
+        typeof saved.price === 'number' &&
+        typeof saved.view === 'string' &&
+        saved.campaigns.every((c) => c && typeof c.expiry === 'number') &&
+        saved.campaigns.some((c) => c.expiry > Date.now());
+      if (usable) return saved as DemoState;
+    }
+  } catch {
+    /* corrupted or unavailable storage — fall through to a clean demo */
+  }
+  return createSeedState();
+}
+
 export function useSparkPass() {
-  const [state, setState] = useState<DemoState>(() => createSeedState());
+  const [state, setState] = useState<DemoState>(() => loadInitialState());
   const stateRef = useRef(state);
   stateRef.current = state;
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      /* storage full or blocked (private mode) — the demo still works in memory */
+    }
+  }, [state]);
 
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
@@ -422,6 +460,11 @@ export function useSparkPass() {
   }, []);
 
   const reset = useCallback(() => {
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      /* ignore */
+    }
     setState(createSeedState());
   }, []);
 

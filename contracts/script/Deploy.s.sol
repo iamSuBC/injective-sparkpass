@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.24;
 
-import {Script, console2} from "forge-std/Script.sol";
-import {SparkPass} from "../src/SparkPass.sol";
-import {MockUSDC} from "../src/mocks/MockUSDC.sol";
-import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import { Script, console2 } from "forge-std/Script.sol";
+import { SparkPass } from "../src/SparkPass.sol";
+import { MockUSDC } from "../src/mocks/MockUSDC.sol";
+import { IERC20 } from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
 /// @notice Deploy SparkPass to Injective EVM (testnet 1439 / mainnet 1776) or a local anvil chain.
 ///
@@ -52,7 +52,7 @@ contract Deploy is Script {
             }
             usdc.approve(address(spark), type(uint256).max);
 
-            uint256 id1 = spark.createCampaign{value: gasBudget}(
+            uint256 id1 = spark.createCampaign{ value: gasBudget }(
                 SparkPass.CampaignParams({
                     name: unicode"新手体验券",
                     partner: "SparkPass Genesis",
@@ -67,7 +67,7 @@ contract Deploy is Script {
             );
             spark.setRelayer(id1, relayer, true);
 
-            uint256 id2 = spark.createCampaign{value: gasBudget}(
+            uint256 id2 = spark.createCampaign{ value: gasBudget }(
                 SparkPass.CampaignParams({
                     name: unicode"Helix 首单券",
                     partner: "Helix DEX",
@@ -82,7 +82,7 @@ contract Deploy is Script {
             );
             spark.setRelayer(id2, relayer, true);
 
-            uint256 id3 = spark.createCampaign{value: gasBudget}(
+            uint256 id3 = spark.createCampaign{ value: gasBudget }(
                 SparkPass.CampaignParams({
                     name: unicode"RWA 体验券",
                     partner: "Injective RWA",
