@@ -56,11 +56,14 @@ Zero config, pure frontend, simulated ledger, rules identical to the contract. F
 - **Sponsor Dashboard**: project-side view — budget progress, 7-day claims / redemptions, pause / top up / create campaign
 - **Ledger**: stream of claim, redemption, rebate and gas-reimbursement events, filterable by type
 
+A small "first-run guide" pill in the bottom-left walks new visitors through claim → redeem → inspect (steps tick themselves off as state changes, and it can be dismissed).
+
 ```bash
 cd web
 npm install
 npm run dev        # http://127.0.0.1:5173
 # or: npm run build && npm run preview
+npm run e2e        # Playwright smoke test: 28 checks (claim / trade / rebate / dashboard / ledger / persistence / reset / mobile)
 ```
 
 Shortcuts at the repo root: `make dev` · `make build` · `make test` · `make fmt` · `make demo` (real local Anvil run).
@@ -129,9 +132,10 @@ forge script script/Deploy.s.sol \
 │   ├── test/SparkPass.t.sol
 │   └── script/Deploy.s.sol, local-demo.sh
 ├── web/                       # Vite + React + TypeScript demo app
+│   ├── e2e/smoke.mjs          # Playwright smoke test (npm run e2e)
 │   └── src/...
 ├── .github/workflows/
-│   ├── ci.yml                 # forge test + web build
+│   ├── ci.yml                 # forge fmt/test + web build + e2e
 │   └── deploy-pages.yml       # auto-deploy the web demo to GitHub Pages
 ├── docs/
 │   ├── cover.svg, flow.svg    # bilingual cover & flow diagram

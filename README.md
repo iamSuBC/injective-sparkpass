@@ -56,11 +56,14 @@ Gas 费              ≈ 0.0000104 INJ ≈ $0.0002  → 券抵扣（免 1 次）
 - **活动后台**：项目方视角，预算进度、7 日领取 / 核销、暂停 / 追加预算 / 新建活动
 - **链上账本**：领取、核销、返现、Gas 报销事件流，可按类型筛选
 
+左下角的「新手引导」胶囊会带第一次来的访客走完 领券 → 用券 → 查账 三步（进度随状态自动打勾，可关闭）。
+
 ```bash
 cd web
 npm install
 npm run dev        # http://127.0.0.1:5173
 # 或 npm run build && npm run preview
+npm run e2e        # Playwright 冒烟测试：28 项检查（领券 / 用券 / 返现 / 后台 / 账本 / 刷新保持 / 重置 / 移动端）
 ```
 
 仓库根目录还有快捷命令：`make dev` · `make build` · `make test` · `make fmt` · `make demo`（本地 Anvil 真实上链演示）。
@@ -129,9 +132,10 @@ forge script script/Deploy.s.sol \
 │   ├── test/SparkPass.t.sol
 │   └── script/Deploy.s.sol, local-demo.sh
 ├── web/                       # Vite + React + TypeScript 演示应用
+│   ├── e2e/smoke.mjs          # Playwright 冒烟测试（npm run e2e）
 │   └── src/...
 ├── .github/workflows/
-│   ├── ci.yml                 # forge test + web build
+│   ├── ci.yml                 # forge fmt/test + web build + e2e
 │   └── deploy-pages.yml       # 自动部署 web 演示到 GitHub Pages
 ├── docs/
 │   ├── cover.svg, flow.svg    # 双语封面 / 流程图

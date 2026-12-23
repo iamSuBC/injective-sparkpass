@@ -35,7 +35,7 @@ jobs:
         run: forge test -vv
 
   web:
-    name: Web · typecheck + build
+    name: Web · typecheck, build, smoke test
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -54,3 +54,9 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Smoke test the built demo
+        run: npm run e2e

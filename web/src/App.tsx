@@ -8,6 +8,7 @@ import { TradeDesk } from './components/TradeDesk';
 import { SponsorDashboard } from './components/SponsorDashboard';
 import { Ledger } from './components/Ledger';
 import { Toasts } from './components/Toasts';
+import { Guide } from './components/Guide';
 import { Logo } from './components/Logo';
 
 export default function App() {
@@ -80,6 +81,7 @@ export default function App() {
         </div>
       </footer>
 
+      <Guide api={api} />
       <Toasts toasts={api.toasts} onDismiss={api.dismissToast} />
     </div>
   );

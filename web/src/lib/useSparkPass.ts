@@ -89,7 +89,9 @@ export function useSparkPass() {
 
   const setView = useCallback((view: View) => {
     setState((s) => {
-      if (view !== 'trade') return { ...s, view };
+      const visited =
+        view === 'sponsor' || view === 'ledger' ? { ...(s.visited ?? {}), [view]: true } : s.visited;
+      if (view !== 'trade') return { ...s, view, visited };
       const current = s.tradeCouponId;
       const currentUsable =
         current !== null &&
@@ -101,12 +103,12 @@ export function useSparkPass() {
             c.expiry > Date.now() &&
             (s.coupons.find((x) => x.campaignId === current)?.gasUsed ?? 0) < c.freeGasUses,
         );
-      if (currentUsable) return { ...s, view };
+      if (currentUsable) return { ...s, view, visited };
       const firstUsable = s.coupons.find((coupon) => {
         const c = s.campaigns.find((x) => x.id === coupon.campaignId);
         return c && c.active && c.expiry > Date.now() && coupon.gasUsed < c.freeGasUses;
       });
-      return { ...s, view, tradeCouponId: firstUsable ? firstUsable.campaignId : current };
+      return { ...s, view, visited, tradeCouponId: firstUsable ? firstUsable.campaignId : current };
     });
   }, []);
 
@@ -468,6 +470,10 @@ export function useSparkPass() {
     setState(createSeedState());
   }, []);
 
+  const dismissGuide = useCallback(() => {
+    setState((s) => ({ ...s, guideHidden: true }));
+  }, []);
+
   return {
     state,
     toasts,
@@ -482,6 +488,7 @@ export function useSparkPass() {
     toggleCampaign,
     topUp,
     reset,
+    dismissGuide,
   };
 }
 

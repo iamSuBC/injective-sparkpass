@@ -68,6 +68,10 @@ export interface DemoState {
   block: number;
   price: number;
   tradeCouponId: number | null;
+  /** Which pages the visitor has opened — drives the first-run guide. */
+  visited?: { sponsor?: boolean; ledger?: boolean };
+  /** Set when the visitor dismisses the guide pill. */
+  guideHidden?: boolean;
 }
 
 export interface TradeInput {
