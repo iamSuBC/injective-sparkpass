@@ -53,17 +53,27 @@ export function fmtClock(timestamp: number): string {
   return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 }
 
-export function fmtDateTime(timestamp: number): string {
+export function fmtDateTime(timestamp: number, lang: 'zh' | 'en' = 'zh'): string {
   const d = new Date(timestamp);
   const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getMonth() + 1}月${d.getDate()}日 ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const hm = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  if (lang === 'en') {
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return `${months[d.getMonth()]} ${d.getDate()}, ${hm}`;
+  }
+  return `${d.getMonth() + 1}月${d.getDate()}日 ${hm}`;
 }
 
-export function timeLeft(expiry: number): string {
+export function timeLeft(expiry: number, lang: 'zh' | 'en' = 'zh'): string {
   const diff = expiry - Date.now();
-  if (diff <= 0) return '已结束';
+  if (diff <= 0) return lang === 'en' ? 'Ended' : '已结束';
   const days = Math.floor(diff / 86_400_000);
   const hours = Math.floor((diff % 86_400_000) / 3_600_000);
+  if (lang === 'en') {
+    if (days >= 1) return `${days}d left`;
+    if (hours >= 1) return `${hours}h left`;
+    return '<1h left';
+  }
   if (days >= 1) return `剩 ${days} 天`;
   if (hours >= 1) return `剩 ${hours} 小时`;
   return '不足 1 小时';

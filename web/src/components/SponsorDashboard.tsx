@@ -5,7 +5,6 @@ import {
   CheckCircle2,
   Clock,
   Coins,
-  Copy,
   Fuel,
   Link2,
   Pause,
@@ -19,22 +18,26 @@ import {
 import type { CouponTheme, EventType } from '../lib/types';
 import type { SparkPassApi } from '../lib/useSparkPass';
 import { copyText, fmtInj, fmtNum, fmtUsd, pct, shortHash, timeLeft } from '../lib/format';
+import { loc, useI18n } from '../lib/i18n';
 import { useEscape } from '../lib/useEscape';
 
 interface SponsorDashboardProps {
   api: SparkPassApi;
 }
 
-const DAY_LABELS = ['6 天前', '5 天前', '4 天前', '3 天前', '2 天前', '昨天', '今天'];
+const DAY_LABELS = {
+  zh: ['6 天前', '5 天前', '4 天前', '3 天前', '2 天前', '昨天', '今天'],
+  en: ['6d ago', '5d ago', '4d ago', '3d ago', '2d ago', 'Yesterday', 'Today'],
+};
 
-const EVENT_META: Record<EventType, { label: string; tone: string }> = {
-  campaign: { label: '发布活动', tone: 'blue' },
-  claim: { label: '领取', tone: 'cyan' },
-  trade: { label: '交易', tone: 'violet' },
-  rebate: { label: '返现', tone: 'amber' },
-  gas: { label: '免 Gas', tone: 'green' },
-  fund: { label: '预算', tone: 'blue' },
-  pause: { label: '状态', tone: 'muted' },
+const EVENT_META: Record<EventType, { label: string; labelEn: string; tone: string }> = {
+  campaign: { label: '发布活动', labelEn: 'Campaign', tone: 'blue' },
+  claim: { label: '领取', labelEn: 'Claim', tone: 'cyan' },
+  trade: { label: '交易', labelEn: 'Trade', tone: 'violet' },
+  rebate: { label: '返现', labelEn: 'Rebate', tone: 'amber' },
+  gas: { label: '免 Gas', labelEn: 'Free gas', tone: 'green' },
+  fund: { label: '预算', labelEn: 'Budget', tone: 'blue' },
+  pause: { label: '状态', labelEn: 'Status', tone: 'muted' },
 };
 
 interface FormState {
@@ -67,6 +70,8 @@ const EMPTY_FORM: FormState = {
 
 export function SponsorDashboard({ api }: SponsorDashboardProps) {
   const { state } = api;
+  const { lang } = useI18n();
+  const en = lang === 'en';
   const [selectedId, setSelectedId] = useState<number>(state.campaigns[0]?.id ?? 1);
   const [showNew, setShowNew] = useState(false);
   useEscape(showNew, () => setShowNew(false));
@@ -92,6 +97,7 @@ export function SponsorDashboard({ api }: SponsorDashboardProps) {
   const gasUsd = campaign.gasSpent * state.price;
   const maxDaily = Math.max(1, ...campaign.dailyClaims, ...campaign.dailyUses);
   const hasChartData = campaign.dailyClaims.some((v) => v > 0) || campaign.dailyUses.some((v) => v > 0);
+  const days = DAY_LABELS[lang];
 
   const setField = (key: keyof FormState, value: string | CouponTheme) => {
     setForm((f) => ({ ...f, [key]: value }));
@@ -123,11 +129,13 @@ export function SponsorDashboard({ api }: SponsorDashboardProps) {
         setFormError('');
         api.pushToast({
           tone: 'success',
-          title: '活动已发布',
-          message: `「${res.campaign.name}」已出现在领券中心，预算已存入。`,
+          title: en ? 'Campaign published' : '活动已发布',
+          message: en
+            ? `"${res.campaign.name}" is now live in the Claim Center, budget deposited.`
+            : `「${res.campaign.name}」已出现在领券中心，预算已存入。`,
         });
       } else {
-        setFormError(res.error ?? '创建失败');
+        setFormError(res.error ?? (en ? 'Creation failed' : '创建失败'));
       }
     }, 620);
   };
@@ -137,8 +145,20 @@ export function SponsorDashboard({ api }: SponsorDashboardProps) {
     if (res.ok) {
       api.pushToast({
         tone: 'info',
-        title: campaign.active ? '活动已暂停' : '活动已恢复',
-        message: campaign.active ? '暂停期间用户不能领券或核销。' : '用户现在可以继续领券和核销。',
+        title: en
+          ? campaign.active
+            ? 'Campaign paused'
+            : 'Campaign resumed'
+          : campaign.active
+            ? '活动已暂停'
+            : '活动已恢复',
+        message: en
+          ? campaign.active
+            ? 'While paused, users cannot claim or redeem passes.'
+            : 'Users can claim and redeem passes again.'
+          : campaign.active
+            ? '暂停期间用户不能领券或核销。'
+            : '用户现在可以继续领券和核销。',
       });
     }
   };
@@ -148,15 +168,19 @@ export function SponsorDashboard({ api }: SponsorDashboardProps) {
     if (res.ok) {
       api.pushToast({
         tone: 'success',
-        title: '预算已追加',
-        message: inj > 0 ? `Gas 池 +${inj} INJ` : `返现池 +$${usdc} USDC`,
+        title: en ? 'Budget topped up' : '预算已追加',
+        message: inj > 0 ? `${en ? 'Gas pool' : 'Gas 池'} +${inj} INJ` : `${en ? 'Rebate pool' : '返现池'} +$${usdc} USDC`,
       });
     }
   };
 
   const handleCopyLink = async () => {
     const ok = await copyText(`https://sparkpass.demo/c/${campaign.id}`);
-    api.pushToast({ tone: ok ? 'success' : 'warn', title: ok ? '活动链接已复制' : '复制失败', message: `sparkpass.demo/c/${campaign.id}` });
+    api.pushToast({
+      tone: ok ? 'success' : 'warn',
+      title: ok ? (en ? 'Campaign link copied' : '活动链接已复制') : en ? 'Copy failed' : '复制失败',
+      message: `sparkpass.demo/c/${campaign.id}`,
+    });
   };
 
   return (
@@ -164,12 +188,16 @@ export function SponsorDashboard({ api }: SponsorDashboardProps) {
       <div className="page-head">
         <div>
           <span className="kicker">SPONSOR CONSOLE</span>
-          <h1 className="page-title">活动后台</h1>
-          <p className="page-sub">项目方视角：预算、核销、返现，每一笔都上链。</p>
+          <h1 className="page-title">{en ? 'Sponsor Console' : '活动后台'}</h1>
+          <p className="page-sub">
+            {en
+              ? "The sponsor's view: budgets, redemptions and rebates, every one on-chain."
+              : '项目方视角：预算、核销、返现，每一笔都上链。'}
+          </p>
         </div>
         <button className="btn btn-primary" onClick={() => setShowNew(true)}>
           <Plus size={16} />
-          新建活动
+          {en ? 'New campaign' : '新建活动'}
         </button>
       </div>
 
@@ -182,10 +210,10 @@ export function SponsorDashboard({ api }: SponsorDashboardProps) {
           >
             <i className={`dot dot--${c.theme}`} />
             <span>
-              <b>{c.name}</b>
+              <b>{loc(lang, c.name, c.nameEn)}</b>
               <em>{c.partner}</em>
             </span>
-            {!c.active && <span className="campaign-tab__paused">已暂停</span>}
+            {!c.active && <span className="campaign-tab__paused">{en ? 'Paused' : '已暂停'}</span>}
           </button>
         ))}
       </div>
@@ -195,34 +223,44 @@ export function SponsorDashboard({ api }: SponsorDashboardProps) {
           <span className="kpi-icon kpi-icon--blue">
             <Ticket size={17} />
           </span>
-          <em>已领取</em>
+          <em>{en ? 'Claimed' : '已领取'}</em>
           <b>{fmtNum(campaign.claimedCount)}</b>
           <span className="kpi-sub">
-            发行 {fmtNum(campaign.claimLimit)} 张 · 领取率 {claimRate.toFixed(0)}%
+            {en
+              ? `Issued ${fmtNum(campaign.claimLimit)} · claim rate ${claimRate.toFixed(0)}%`
+              : `发行 ${fmtNum(campaign.claimLimit)} 张 · 领取率 ${claimRate.toFixed(0)}%`}
           </span>
         </div>
         <div className="kpi-card">
           <span className="kpi-icon kpi-icon--violet">
             <CheckCircle2 size={17} />
           </span>
-          <em>已核销</em>
-          <b>{fmtNum(campaign.usedCount)} 笔</b>
-          <span className="kpi-sub">核销率 {useRate.toFixed(0)}% · 用一次花一次</span>
+          <em>{en ? 'Redeemed' : '已核销'}</em>
+          <b>
+            {fmtNum(campaign.usedCount)} {en ? 'trades' : '笔'}
+          </b>
+          <span className="kpi-sub">
+            {en ? `Redemption rate ${useRate.toFixed(0)}% · pay per use` : `核销率 ${useRate.toFixed(0)}% · 用一次花一次`}
+          </span>
         </div>
         <div className="kpi-card kpi-card--amber">
           <span className="kpi-icon kpi-icon--amber">
             <Coins size={17} />
           </span>
-          <em>返现支出</em>
+          <em>{en ? 'Rebate spend' : '返现支出'}</em>
           <b>{fmtUsd(campaign.rebateSpent)}</b>
-          <span className="kpi-sub">剩余预算 {fmtUsd(rebateLeft)}</span>
+          <span className="kpi-sub">
+            {en ? `Budget left ${fmtUsd(rebateLeft)}` : `剩余预算 ${fmtUsd(rebateLeft)}`}
+          </span>
         </div>
         <div className="kpi-card kpi-card--cyan">
           <span className="kpi-icon kpi-icon--cyan">
             <Fuel size={17} />
           </span>
-          <em>免 Gas 代付</em>
-          <b>{fmtNum(campaign.usedCount)} 次</b>
+          <em>{en ? 'Gas sponsored' : '免 Gas 代付'}</em>
+          <b>
+            {fmtNum(campaign.usedCount)} {en ? 'uses' : '次'}
+          </b>
           <span className="kpi-sub">
             {fmtInj(campaign.gasSpent, 6)} INJ ≈ {fmtUsd(gasUsd, 4)}
           </span>
@@ -235,10 +273,10 @@ export function SponsorDashboard({ api }: SponsorDashboardProps) {
             <div className="panel-head">
               <div>
                 <span className="panel-kicker">BUDGET</span>
-                <h3>预算花在哪</h3>
+                <h3>{en ? 'Where the budget goes' : '预算花在哪'}</h3>
               </div>
               <span className={`status-pill ${campaign.active ? 'is-ok' : 'is-warn'}`}>
-                {campaign.active ? '进行中' : '已暂停'}
+                {campaign.active ? (en ? 'Active' : '进行中') : en ? 'Paused' : '已暂停'}
               </span>
             </div>
 
@@ -246,8 +284,8 @@ export function SponsorDashboard({ api }: SponsorDashboardProps) {
               <div className="budget-row__head">
                 <span>
                   <i className="dot dot--amber" />
-                  返现预算
-                  <em>主要成本</em>
+                  {en ? 'Rebate budget' : '返现预算'}
+                  <em>{en ? 'main cost' : '主要成本'}</em>
                 </span>
                 <b>
                   {fmtUsd(campaign.rebateSpent)} <small>/ {fmtUsd(campaign.rebateBudget, 0)}</small>
@@ -257,8 +295,12 @@ export function SponsorDashboard({ api }: SponsorDashboardProps) {
                 <i style={{ width: `${Math.min(100, rebatePct)}%` }} />
               </div>
               <div className="budget-row__foot">
-                <span>已用 {rebatePct.toFixed(1)}%</span>
-                <span>剩余 {fmtUsd(rebateLeft)}</span>
+                <span>
+                  {en ? 'Used' : '已用'} {rebatePct.toFixed(1)}%
+                </span>
+                <span>
+                  {en ? 'Left' : '剩余'} {fmtUsd(rebateLeft)}
+                </span>
               </div>
             </div>
 
@@ -266,8 +308,8 @@ export function SponsorDashboard({ api }: SponsorDashboardProps) {
               <div className="budget-row__head">
                 <span>
                   <i className="dot dot--cyan" />
-                  Gas 池
-                  <em>按实际 gas 报销给中继器</em>
+                  {en ? 'Gas pool' : 'Gas 池'}
+                  <em>{en ? 'reimburses relayers for actual gas' : '按实际 gas 报销给中继器'}</em>
                 </span>
                 <b>
                   {fmtInj(campaign.gasSpent, 6)} <small>/ {fmtInj(campaign.gasBudget, 4)} INJ</small>
@@ -277,16 +319,30 @@ export function SponsorDashboard({ api }: SponsorDashboardProps) {
                 <i style={{ width: `${Math.min(100, gasPct)}%` }} />
               </div>
               <div className="budget-row__foot">
-                <span>已用 {gasPct.toFixed(1)}%</span>
-                <span>剩余 {fmtInj(gasLeft, 4)} INJ</span>
+                <span>
+                  {en ? 'Used' : '已用'} {gasPct.toFixed(1)}%
+                </span>
+                <span>
+                  {en ? 'Left' : '剩余'} {fmtInj(gasLeft, 4)} INJ
+                </span>
               </div>
             </div>
 
             <div className="insight-note">
               <TrendingUp size={15} />
               <span>
-                Gas 池只花了 <b>{fmtUsd(gasUsd, 4)}</b>，返现池花了 <b>{fmtUsd(campaign.rebateSpent)}</b>。
-                在 Injective，免 Gas 是体验问题，返现才是真预算。
+                {en ? (
+                  <>
+                    The gas pool spent only <b>{fmtUsd(gasUsd, 4)}</b>, while the rebate pool spent{' '}
+                    <b>{fmtUsd(campaign.rebateSpent)}</b>. On Injective, free gas is a UX detail — rebates are the real
+                    budget.
+                  </>
+                ) : (
+                  <>
+                    Gas 池只花了 <b>{fmtUsd(gasUsd, 4)}</b>，返现池花了 <b>{fmtUsd(campaign.rebateSpent)}</b>。
+                    在 Injective，免 Gas 是体验问题，返现才是真预算。
+                  </>
+                )}
               </span>
             </div>
           </div>
@@ -295,16 +351,16 @@ export function SponsorDashboard({ api }: SponsorDashboardProps) {
             <div className="panel-head">
               <div>
                 <span className="panel-kicker">LAST 7 DAYS</span>
-                <h3>近 7 天领取与核销</h3>
+                <h3>{en ? 'Claims and redemptions, last 7 days' : '近 7 天领取与核销'}</h3>
               </div>
               <div className="legend">
                 <span>
                   <i className="legend-dot legend-dot--blue" />
-                  领取
+                  {en ? 'Claims' : '领取'}
                 </span>
                 <span>
                   <i className="legend-dot legend-dot--cyan" />
-                  核销
+                  {en ? 'Redemptions' : '核销'}
                 </span>
               </div>
             </div>
@@ -312,27 +368,39 @@ export function SponsorDashboard({ api }: SponsorDashboardProps) {
             {!hasChartData ? (
               <div className="chart-empty">
                 <TrendingUp size={20} />
-                <span>还没有领取与核销记录。新活动发布后，这里会显示近 7 天数据。</span>
+                <span>
+                  {en
+                    ? 'No claims or redemptions yet. Once a campaign goes live, the last 7 days will show up here.'
+                    : '还没有领取与核销记录。新活动发布后，这里会显示近 7 天数据。'}
+                </span>
               </div>
             ) : (
-            <div className="bar-chart">
-              {campaign.dailyClaims.map((claims, i) => {
-                const uses = campaign.dailyUses[i] ?? 0;
-                return (
-                  <div className="bar-group" key={i} title={`${DAY_LABELS[i]}：领取 ${claims} · 核销 ${uses}`}>
-                    <div className="bar-group__bars">
-                      <div className="bar-col bar-col--blue" style={{ height: `${Math.max(4, (claims / maxDaily) * 100)}%` }}>
-                        <span>{claims}</span>
+              <div className="bar-chart">
+                {campaign.dailyClaims.map((claims, i) => {
+                  const uses = campaign.dailyUses[i] ?? 0;
+                  return (
+                    <div
+                      className="bar-group"
+                      key={i}
+                      title={
+                        en
+                          ? `${days[i]}: ${claims} claims · ${uses} redemptions`
+                          : `${days[i]}：领取 ${claims} · 核销 ${uses}`
+                      }
+                    >
+                      <div className="bar-group__bars">
+                        <div className="bar-col bar-col--blue" style={{ height: `${Math.max(4, (claims / maxDaily) * 100)}%` }}>
+                          <span>{claims}</span>
+                        </div>
+                        <div className="bar-col bar-col--cyan" style={{ height: `${Math.max(4, (uses / maxDaily) * 100)}%` }}>
+                          <span>{uses}</span>
+                        </div>
                       </div>
-                      <div className="bar-col bar-col--cyan" style={{ height: `${Math.max(4, (uses / maxDaily) * 100)}%` }}>
-                        <span>{uses}</span>
-                      </div>
+                      <em className={i === 6 ? 'is-today' : ''}>{days[i]}</em>
                     </div>
-                    <em className={i === 6 ? 'is-today' : ''}>{DAY_LABELS[i]}</em>
-                  </div>
-                );
-              })}
-            </div>
+                  );
+                })}
+              </div>
             )}
           </div>
         </div>
@@ -342,29 +410,29 @@ export function SponsorDashboard({ api }: SponsorDashboardProps) {
             <div className="panel-head">
               <div>
                 <span className="panel-kicker">CONTROLS</span>
-                <h3>活动控制</h3>
+                <h3>{en ? 'Campaign controls' : '活动控制'}</h3>
               </div>
             </div>
 
             <div className="control-meta">
               <div>
-                <span>主办方</span>
-                <b>{campaign.sponsor}</b>
+                <span>{en ? 'Sponsor' : '主办方'}</span>
+                <b>{loc(lang, campaign.sponsor, campaign.sponsorEn)}</b>
               </div>
               <div>
-                <span>有效期</span>
+                <span>{en ? 'Expires' : '有效期'}</span>
                 <b>
-                  <Clock size={13} /> {timeLeft(campaign.expiry)}
+                  <Clock size={13} /> {timeLeft(campaign.expiry, lang)}
                 </b>
               </div>
               <div>
-                <span>券权益</span>
+                <span>{en ? 'Pass perks' : '券权益'}</span>
                 <b>
-                  免 Gas ×{campaign.freeGasUses} · 返现 {pct(campaign.rebateBps)}
+                  {en ? `Free gas ×${campaign.freeGasUses} · rebate ${pct(campaign.rebateBps)}` : `免 Gas ×${campaign.freeGasUses} · 返现 ${pct(campaign.rebateBps)}`}
                 </b>
               </div>
               <div>
-                <span>单人返现上限</span>
+                <span>{en ? 'Per-user rebate cap' : '单人返现上限'}</span>
                 <b>${campaign.rebateCapPerUser} USDC</b>
               </div>
             </div>
@@ -372,16 +440,16 @@ export function SponsorDashboard({ api }: SponsorDashboardProps) {
             <div className="control-actions">
               <button className={`btn ${campaign.active ? 'btn-soft-warn' : 'btn-soft'}`} onClick={handleToggle}>
                 {campaign.active ? <Pause size={15} /> : <Play size={15} />}
-                {campaign.active ? '暂停活动' : '恢复活动'}
+                {campaign.active ? (en ? 'Pause campaign' : '暂停活动') : en ? 'Resume campaign' : '恢复活动'}
               </button>
               <button className="btn btn-soft" onClick={handleCopyLink}>
                 <Link2 size={15} />
-                复制活动链接
+                {en ? 'Copy campaign link' : '复制活动链接'}
               </button>
             </div>
 
             <div className="topup-row">
-              <span>追加预算</span>
+              <span>{en ? 'Top up budget' : '追加预算'}</span>
               <div>
                 <button onClick={() => handleTopUp(0.005, 0)}>+0.005 INJ</button>
                 <button onClick={() => handleTopUp(0, 50)}>+$50 USDC</button>
@@ -393,27 +461,30 @@ export function SponsorDashboard({ api }: SponsorDashboardProps) {
             <div className="panel-head">
               <div>
                 <span className="panel-kicker">LIVE ACTIVITY</span>
-                <h3>最近核销</h3>
+                <h3>{en ? 'Recent activity' : '最近核销'}</h3>
               </div>
               <button className="link-btn" onClick={() => api.setView('ledger')}>
-                全部
+                {en ? 'All' : '全部'}
                 <ArrowUpRight size={13} />
               </button>
             </div>
 
             {recentEvents.length === 0 ? (
-              <p className="muted-text">还没有记录，去领券中心领一张券试试。</p>
+              <p className="muted-text">
+                {en ? 'Nothing yet — claim a pass in the Claim Center to try it.' : '还没有记录，去领券中心领一张券试试。'}
+              </p>
             ) : (
               <ul className="recent-list">
                 {recentEvents.map((e) => {
                   const meta = EVENT_META[e.type];
+                  const amount = loc(lang, e.amount, e.amountEn);
                   return (
                     <li key={e.id}>
                       <span className={`event-dot event-dot--${meta.tone}`} />
                       <div>
-                        <b>{e.detail}</b>
+                        <b>{loc(lang, e.detail, e.detailEn)}</b>
                         <em>
-                          {e.amount ?? ''} · #{e.block.toLocaleString('en-US')}
+                          {amount ? `${amount} · ` : ''}#{e.block.toLocaleString('en-US')}
                         </em>
                       </div>
                       <span className="recent-hash">{shortHash(e.txHash).slice(0, 8)}</span>
@@ -443,24 +514,38 @@ export function SponsorDashboard({ api }: SponsorDashboardProps) {
               exit={{ opacity: 0, y: 10, scale: 0.98 }}
               onClick={(e) => e.stopPropagation()}
             >
-              <button className="modal-close" onClick={() => setShowNew(false)} aria-label="关闭">
+              <button className="modal-close" onClick={() => setShowNew(false)} aria-label={en ? 'Close' : '关闭'}>
                 <X size={16} />
               </button>
               <span className="panel-kicker">NEW CAMPAIGN</span>
-              <h3>新建体验券活动</h3>
-              <p className="modal-sub">填好权益和预算，发布后会立刻出现在领券中心。</p>
+              <h3>{en ? 'New experience pass campaign' : '新建体验券活动'}</h3>
+              <p className="modal-sub">
+                {en
+                  ? 'Set the perks and budget. Once published it appears in the Claim Center immediately.'
+                  : '填好权益和预算，发布后会立刻出现在领券中心。'}
+              </p>
 
               <div className="form-grid">
                 <label className="field field--full">
-                  <span>活动名称</span>
-                  <input value={form.name} onChange={(e) => setField('name', e.target.value)} placeholder="例：新人首单券" maxLength={24} />
+                  <span>{en ? 'Campaign name' : '活动名称'}</span>
+                  <input
+                    value={form.name}
+                    onChange={(e) => setField('name', e.target.value)}
+                    placeholder={en ? 'e.g. First Trade Pass' : '例：新人首单券'}
+                    maxLength={24}
+                  />
                 </label>
                 <label className="field">
-                  <span>合作方 / 品牌</span>
-                  <input value={form.partner} onChange={(e) => setField('partner', e.target.value)} placeholder="例：Helix DEX" maxLength={24} />
+                  <span>{en ? 'Partner / brand' : '合作方 / 品牌'}</span>
+                  <input
+                    value={form.partner}
+                    onChange={(e) => setField('partner', e.target.value)}
+                    placeholder={en ? 'e.g. Helix DEX' : '例：Helix DEX'}
+                    maxLength={24}
+                  />
                 </label>
                 <label className="field">
-                  <span>主题色</span>
+                  <span>{en ? 'Theme' : '主题色'}</span>
                   <div className="theme-picker">
                     {(['cyan', 'violet', 'amber'] as CouponTheme[]).map((t) => (
                       <button
@@ -474,40 +559,44 @@ export function SponsorDashboard({ api }: SponsorDashboardProps) {
                   </div>
                 </label>
                 <label className="field field--full">
-                  <span>一句话说明</span>
+                  <span>{en ? 'One-line pitch' : '一句话说明'}</span>
                   <input
                     value={form.description}
                     onChange={(e) => setField('description', e.target.value)}
-                    placeholder="例：首单手续费返现 25%，体验 Injective 订单簿速度。"
+                    placeholder={
+                      en
+                        ? "e.g. 25% fee rebate on your first trade — feel Injective's order book speed."
+                        : '例：首单手续费返现 25%，体验 Injective 订单簿速度。'
+                    }
                     maxLength={60}
                   />
                 </label>
                 <label className="field">
-                  <span>免 Gas 次数</span>
+                  <span>{en ? 'Free gas uses' : '免 Gas 次数'}</span>
                   <input type="number" min={1} max={10} value={form.freeGasUses} onChange={(e) => setField('freeGasUses', e.target.value)} />
                 </label>
                 <label className="field">
-                  <span>手续费返现（%）</span>
+                  <span>{en ? 'Fee rebate (%)' : '手续费返现（%）'}</span>
                   <input type="number" min={0} max={50} value={form.rebatePercent} onChange={(e) => setField('rebatePercent', e.target.value)} />
                 </label>
                 <label className="field">
-                  <span>单人返现上限（USDC）</span>
+                  <span>{en ? 'Per-user rebate cap (USDC)' : '单人返现上限（USDC）'}</span>
                   <input type="number" min={0.5} step={0.5} value={form.rebateCapPerUser} onChange={(e) => setField('rebateCapPerUser', e.target.value)} />
                 </label>
                 <label className="field">
-                  <span>发行量（张）</span>
+                  <span>{en ? 'Supply (passes)' : '发行量（张）'}</span>
                   <input type="number" min={1} value={form.claimLimit} onChange={(e) => setField('claimLimit', e.target.value)} />
                 </label>
                 <label className="field">
-                  <span>有效期（天）</span>
+                  <span>{en ? 'Valid for (days)' : '有效期（天）'}</span>
                   <input type="number" min={1} max={30} value={form.expiryDays} onChange={(e) => setField('expiryDays', e.target.value)} />
                 </label>
                 <label className="field">
-                  <span>Gas 预算（INJ）</span>
+                  <span>{en ? 'Gas budget (INJ)' : 'Gas 预算（INJ）'}</span>
                   <input type="number" min={0.001} step={0.005} value={form.gasBudget} onChange={(e) => setField('gasBudget', e.target.value)} />
                 </label>
                 <label className="field field--full">
-                  <span>返现预算（USDC）</span>
+                  <span>{en ? 'Rebate budget (USDC)' : '返现预算（USDC）'}</span>
                   <input type="number" min={10} step={10} value={form.rebateBudget} onChange={(e) => setField('rebateBudget', e.target.value)} />
                 </label>
               </div>
@@ -516,11 +605,11 @@ export function SponsorDashboard({ api }: SponsorDashboardProps) {
 
               <div className="modal-actions">
                 <button className="btn btn-ghost" onClick={() => setShowNew(false)}>
-                  取消
+                  {en ? 'Cancel' : '取消'}
                 </button>
                 <button className="btn btn-primary" onClick={handleCreate} disabled={creating}>
                   {creating ? <i className="spinner" /> : <Wallet size={15} />}
-                  {creating ? '正在发布…' : '发布活动并存入预算'}
+                  {creating ? (en ? 'Publishing…' : '正在发布…') : en ? 'Publish & fund budget' : '发布活动并存入预算'}
                 </button>
               </div>
             </motion.div>

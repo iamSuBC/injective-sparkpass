@@ -11,6 +11,7 @@ import type {
 } from './types';
 import { createSeedState, FEE_RATE, GAS_PER_USE_INJ, THEME_ORDER } from './data';
 import { randomHex, round } from './format';
+import { useI18n, type Lang } from './i18n';
 
 export interface ToastItem {
   id: string;
@@ -29,7 +30,67 @@ function nextId(prefix: string): string {
   return `${prefix}-${randomHex(6)}`;
 }
 
-const STORAGE_KEY = 'sparkpass.demo.v1';
+const ZH = {
+  campaignMissing: '活动不存在',
+  campaignPaused: '活动已暂停',
+  campaignEnded: '活动已结束',
+  soldOut: '这张券已经领完了',
+  alreadyClaimed: '你已经领过这张券了',
+  pickClaimed: '请选择一张已领取的体验券',
+  notClaimed: '还没有领取这张券',
+  pausedNoRedeem: '活动已暂停，暂时不能核销',
+  couponExpired: '这张券已经过期了',
+  usesExhausted: '这张券的免 Gas 次数用完了',
+  gasPoolEmpty: '活动 Gas 预算已用完',
+  minAmount: '单笔金额至少 $10',
+  maxAmount: '演示市场单笔上限 $100,000',
+  notEnoughInj: '演示 INJ 持仓不足，先买入一些',
+  numbersRequired: '请把数字字段填写完整',
+  nameTooShort: '活动名称至少 2 个字',
+  partnerRequired: '请填写合作方 / 品牌名',
+  descTooShort: '写一句活动说明吧',
+  usesRange: '免 Gas 次数需在 1–10 之间',
+  rebateRange: '返现比例需在 0–50% 之间',
+  capTooLow: '单人返现上限至少 0.5 USDC',
+  supplyTooLow: '发行量至少 1 张',
+  expiryRange: '有效期需在 1–30 天之间',
+  gasBudgetLow: 'Gas 预算至少 0.001 INJ',
+  rebateBudgetLow: '返现预算至少 10 USDC',
+};
+
+type Copy = typeof ZH;
+
+const EN: Copy = {
+  campaignMissing: 'Campaign not found',
+  campaignPaused: 'This campaign is paused',
+  campaignEnded: 'This campaign has ended',
+  soldOut: 'All passes have been claimed',
+  alreadyClaimed: 'You already claimed this pass',
+  pickClaimed: 'Pick a pass you have claimed',
+  notClaimed: "You haven't claimed this pass yet",
+  pausedNoRedeem: 'This campaign is paused — redemption is off',
+  couponExpired: 'This pass has expired',
+  usesExhausted: 'No free-gas uses left on this pass',
+  gasPoolEmpty: "The campaign's gas pool is empty",
+  minAmount: 'Minimum trade size is $10',
+  maxAmount: 'Demo market caps a single trade at $100,000',
+  notEnoughInj: 'Not enough demo INJ — buy some first',
+  numbersRequired: 'Please fill in every number field',
+  nameTooShort: 'Campaign name needs at least 2 characters',
+  partnerRequired: 'Add a partner / brand name',
+  descTooShort: 'Add a one-line description',
+  usesRange: 'Free-gas uses must be between 1 and 10',
+  rebateRange: 'Rebate must be between 0% and 50%',
+  capTooLow: 'Per-user rebate cap must be at least 0.5 USDC',
+  supplyTooLow: 'Supply must be at least 1 pass',
+  expiryRange: 'Expiry must be between 1 and 30 days',
+  gasBudgetLow: 'Gas budget must be at least 0.001 INJ',
+  rebateBudgetLow: 'Rebate budget must be at least 10 USDC',
+};
+
+const ERRORS: Record<Lang, Copy> = { zh: ZH, en: EN };
+
+const STORAGE_KEY = 'sparkpass.demo.v2';
 
 /** Restore the demo from localStorage so a refresh keeps your passes, budgets and ledger. Falls back to a fresh seed. */
 function loadInitialState(): DemoState {
@@ -60,6 +121,10 @@ function loadInitialState(): DemoState {
 }
 
 export function useSparkPass() {
+  const { lang } = useI18n();
+  const langRef = useRef<Lang>(lang);
+  langRef.current = lang;
+
   const [state, setState] = useState<DemoState>(() => loadInitialState());
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -121,14 +186,15 @@ export function useSparkPass() {
   }, []);
 
   const claim = useCallback((campaignId: number): ActionResult => {
+    const E = ERRORS[langRef.current];
     const s = stateRef.current;
     const c = s.campaigns.find((x) => x.id === campaignId);
-    if (!c) return { ok: false, error: '活动不存在' };
-    if (!c.active) return { ok: false, error: '活动已暂停' };
-    if (Date.now() >= c.expiry) return { ok: false, error: '活动已结束' };
-    if (c.claimedCount >= c.claimLimit) return { ok: false, error: '这张券已经领完了' };
+    if (!c) return { ok: false, error: E.campaignMissing };
+    if (!c.active) return { ok: false, error: E.campaignPaused };
+    if (Date.now() >= c.expiry) return { ok: false, error: E.campaignEnded };
+    if (c.claimedCount >= c.claimLimit) return { ok: false, error: E.soldOut };
     if (s.coupons.some((x) => x.campaignId === campaignId)) {
-      return { ok: false, error: '你已经领过这张券了' };
+      return { ok: false, error: E.alreadyClaimed };
     }
 
     const block = s.block + 1;
@@ -144,7 +210,9 @@ export function useSparkPass() {
       user: s.user.address,
       title: 'CouponClaimed',
       detail: `你领取了「${c.name}」`,
+      detailEn: `You claimed "${c.nameEn ?? c.name}"`,
       amount: '1 张 SBT',
+      amountEn: '1 SBT pass',
       tone: 'neutral',
     };
 
@@ -164,21 +232,22 @@ export function useSparkPass() {
 
   const trade = useCallback(
     (input: TradeInput): { ok: true; result: TradeResult } | { ok: false; error: string } => {
+      const E = ERRORS[langRef.current];
       const s = stateRef.current;
       const c = s.campaigns.find((x) => x.id === input.campaignId);
       const coupon = s.coupons.find((x) => x.campaignId === input.campaignId);
-      if (!c) return { ok: false, error: '请选择一张已领取的体验券' };
-      if (!coupon) return { ok: false, error: '还没有领取这张券' };
-      if (!c.active) return { ok: false, error: '活动已暂停，暂时不能核销' };
-      if (Date.now() >= c.expiry) return { ok: false, error: '这张券已经过期了' };
-      if (coupon.gasUsed >= c.freeGasUses) return { ok: false, error: '这张券的免 Gas 次数用完了' };
-      if (c.gasBudget <= c.gasSpent) return { ok: false, error: '活动 Gas 预算已用完' };
+      if (!c) return { ok: false, error: E.pickClaimed };
+      if (!coupon) return { ok: false, error: E.notClaimed };
+      if (!c.active) return { ok: false, error: E.pausedNoRedeem };
+      if (Date.now() >= c.expiry) return { ok: false, error: E.couponExpired };
+      if (coupon.gasUsed >= c.freeGasUses) return { ok: false, error: E.usesExhausted };
+      if (c.gasBudget <= c.gasSpent) return { ok: false, error: E.gasPoolEmpty };
 
       const amount = round(input.amount, 2);
-      if (!Number.isFinite(amount) || amount < 10) return { ok: false, error: '单笔金额至少 $10' };
-      if (amount > 100_000) return { ok: false, error: '演示市场单笔上限 $100,000' };
+      if (!Number.isFinite(amount) || amount < 10) return { ok: false, error: E.minAmount };
+      if (amount > 100_000) return { ok: false, error: E.maxAmount };
       if (input.side === 'sell' && s.user.mockInj + 1e-6 < amount / s.price) {
-        return { ok: false, error: '演示 INJ 持仓不足，先买入一些' };
+        return { ok: false, error: E.notEnoughInj };
       }
 
       const fee = round(amount * FEE_RATE, 6);
@@ -205,6 +274,7 @@ export function useSparkPass() {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
       })}`;
+      const nameEn = c.nameEn ?? c.name;
 
       const events: LedgerEvent[] = [
         {
@@ -217,7 +287,9 @@ export function useSparkPass() {
           user: s.user.address,
           title: 'TradeSettled',
           detail: `你在「${c.name}」完成一笔 ${amountLabel} ${sideLabel}交易`,
+          detailEn: `You ${input.side === 'buy' ? 'bought' : 'sold'} ${amountLabel} on "${nameEn}"`,
           amount: `手续费 $${fee.toFixed(2)}`,
+          amountEn: `Fee $${fee.toFixed(2)}`,
           tone: 'neutral',
         },
         {
@@ -230,6 +302,7 @@ export function useSparkPass() {
           user: s.user.address,
           title: 'RebatePaid',
           detail: `手续费返现 ${c.rebateBps / 100}% 已到账`,
+          detailEn: `${c.rebateBps / 100}% fee rebate paid out`,
           amount: `+$${rebate.toFixed(2)}`,
           tone: rebate > 0 ? 'plus' : 'neutral',
         },
@@ -243,6 +316,7 @@ export function useSparkPass() {
           user: s.user.address,
           title: 'GasSponsored',
           detail: '中继器代付 Gas，由活动预算报销',
+          detailEn: 'Relayer paid gas, reimbursed by the campaign budget',
           amount: `${gasCostInj.toFixed(7)} INJ`,
           tone: 'neutral',
         },
@@ -285,6 +359,7 @@ export function useSparkPass() {
           txHash,
           block,
           campaignName: c.name,
+          campaignNameEn: nameEn,
           side: input.side,
           amount,
           fee,
@@ -306,6 +381,7 @@ export function useSparkPass() {
 
   const createCampaign = useCallback(
     (input: NewCampaignInput): { ok: true; campaign: Campaign } | { ok: false; error: string } => {
+      const E = ERRORS[langRef.current];
       const s = stateRef.current;
       const name = input.name.trim();
       const partner = input.partner.trim();
@@ -319,17 +395,17 @@ export function useSparkPass() {
         input.gasBudget,
         input.rebateBudget,
       ];
-      if (numbers.some((n) => !Number.isFinite(n))) return { ok: false, error: '请把数字字段填写完整' };
-      if (name.length < 2) return { ok: false, error: '活动名称至少 2 个字' };
-      if (partner.length < 2) return { ok: false, error: '请填写合作方 / 品牌名' };
-      if (description.length < 4) return { ok: false, error: '写一句活动说明吧' };
-      if (input.freeGasUses < 1 || input.freeGasUses > 10) return { ok: false, error: '免 Gas 次数需在 1–10 之间' };
-      if (input.rebatePercent < 0 || input.rebatePercent > 50) return { ok: false, error: '返现比例需在 0–50% 之间' };
-      if (input.rebateCapPerUser < 0.5) return { ok: false, error: '单人返现上限至少 0.5 USDC' };
-      if (input.claimLimit < 1) return { ok: false, error: '发行量至少 1 张' };
-      if (input.expiryDays < 1 || input.expiryDays > 30) return { ok: false, error: '有效期需在 1–30 天之间' };
-      if (input.gasBudget < 0.001) return { ok: false, error: 'Gas 预算至少 0.001 INJ' };
-      if (input.rebateBudget < 10) return { ok: false, error: '返现预算至少 10 USDC' };
+      if (numbers.some((n) => !Number.isFinite(n))) return { ok: false, error: E.numbersRequired };
+      if (name.length < 2) return { ok: false, error: E.nameTooShort };
+      if (partner.length < 2) return { ok: false, error: E.partnerRequired };
+      if (description.length < 4) return { ok: false, error: E.descTooShort };
+      if (input.freeGasUses < 1 || input.freeGasUses > 10) return { ok: false, error: E.usesRange };
+      if (input.rebatePercent < 0 || input.rebatePercent > 50) return { ok: false, error: E.rebateRange };
+      if (input.rebateCapPerUser < 0.5) return { ok: false, error: E.capTooLow };
+      if (input.claimLimit < 1) return { ok: false, error: E.supplyTooLow };
+      if (input.expiryDays < 1 || input.expiryDays > 30) return { ok: false, error: E.expiryRange };
+      if (input.gasBudget < 0.001) return { ok: false, error: E.gasBudgetLow };
+      if (input.rebateBudget < 10) return { ok: false, error: E.rebateBudgetLow };
 
       const id = Math.max(0, ...s.campaigns.map((c) => c.id)) + 1;
       const now = Date.now();
@@ -339,6 +415,7 @@ export function useSparkPass() {
         name,
         partner,
         sponsor: '你（Demo 项目方）',
+        sponsorEn: 'You (demo sponsor)',
         description,
         freeGasUses: Math.round(input.freeGasUses),
         rebateBps: Math.round(input.rebatePercent * 100),
@@ -354,6 +431,7 @@ export function useSparkPass() {
         active: true,
         theme,
         tag: '新活动',
+        tagEn: 'New',
         dailyClaims: [0, 0, 0, 0, 0, 0, 0],
         dailyUses: [0, 0, 0, 0, 0, 0, 0],
       };
@@ -370,7 +448,9 @@ export function useSparkPass() {
           campaignId: id,
           title: 'CampaignCreated',
           detail: `你发布了「${name}」`,
+          detailEn: `You launched "${name}"`,
           amount: `${campaign.claimLimit} 张 · 返现 ${input.rebatePercent}%`,
+          amountEn: `${campaign.claimLimit} passes · ${input.rebatePercent}% rebate`,
           tone: 'neutral',
         },
         {
@@ -382,7 +462,9 @@ export function useSparkPass() {
           campaignId: id,
           title: 'CampaignFunded',
           detail: `Gas 池 ${campaign.gasBudget} INJ · 返现池 $${campaign.rebateBudget.toLocaleString('en-US')} USDC`,
+          detailEn: `Gas pool ${campaign.gasBudget} INJ · rebate pool $${campaign.rebateBudget.toLocaleString('en-US')} USDC`,
           amount: '预算已存入',
+          amountEn: 'Budget deposited',
           tone: 'neutral',
         },
       ];
@@ -399,9 +481,10 @@ export function useSparkPass() {
   );
 
   const toggleCampaign = useCallback((campaignId: number): ActionResult => {
+    const E = ERRORS[langRef.current];
     const s = stateRef.current;
     const c = s.campaigns.find((x) => x.id === campaignId);
-    if (!c) return { ok: false, error: '活动不存在' };
+    if (!c) return { ok: false, error: E.campaignMissing };
     const nextActive = !c.active;
     const block = s.block + 1;
     const txHash = randomHex();
@@ -414,6 +497,7 @@ export function useSparkPass() {
       campaignId,
       title: 'CampaignStatusChanged',
       detail: `你${nextActive ? '恢复' : '暂停'}了「${c.name}」`,
+      detailEn: `You ${nextActive ? 'resumed' : 'paused'} "${c.nameEn ?? c.name}"`,
       amount: nextActive ? 'active' : 'paused',
       tone: 'neutral',
     };
@@ -427,9 +511,10 @@ export function useSparkPass() {
   }, []);
 
   const topUp = useCallback((campaignId: number, injAmount: number, usdcAmount: number): ActionResult => {
+    const E = ERRORS[langRef.current];
     const s = stateRef.current;
     const c = s.campaigns.find((x) => x.id === campaignId);
-    if (!c) return { ok: false, error: '活动不存在' };
+    if (!c) return { ok: false, error: E.campaignMissing };
     const block = s.block + 1;
     const txHash = randomHex();
     const event: LedgerEvent = {
@@ -441,6 +526,7 @@ export function useSparkPass() {
       campaignId,
       title: 'CampaignFunded',
       detail: `你为「${c.name}」追加预算`,
+      detailEn: `You topped up "${c.nameEn ?? c.name}"`,
       amount: `+${injAmount} INJ · +$${usdcAmount} USDC`,
       tone: 'neutral',
     };

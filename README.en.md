@@ -58,12 +58,14 @@ Zero config, pure frontend, simulated ledger, rules identical to the contract. F
 
 A small "first-run guide" pill in the bottom-left walks new visitors through claim → redeem → inspect (steps tick themselves off as state changes, and it can be dismissed).
 
+The UI supports **中文 / English** with one click (globe button at the top-right of the navbar): it follows the browser language by default, remembers your choice, and every page, seed campaign, ledger event and error message has an English version.
+
 ```bash
 cd web
 npm install
 npm run dev        # http://127.0.0.1:5173
 # or: npm run build && npm run preview
-npm run e2e        # Playwright smoke test: 28 checks (claim / trade / rebate / dashboard / ledger / persistence / reset / mobile)
+npm run e2e        # Playwright smoke test: 43 checks (claim / trade / rebate / dashboard / ledger / persistence / reset / zh⇄en switch / mobile)
 ```
 
 Shortcuts at the repo root: `make dev` · `make build` · `make test` · `make fmt` · `make demo` (real local Anvil run).
@@ -133,7 +135,7 @@ forge script script/Deploy.s.sol \
 │   └── script/Deploy.s.sol, local-demo.sh
 ├── web/                       # Vite + React + TypeScript demo app
 │   ├── e2e/smoke.mjs          # Playwright smoke test (npm run e2e)
-│   └── src/...
+│   └── src/...                # lib/i18n.tsx powers the 中文 / English switch
 ├── .github/workflows/
 │   ├── ci.yml                 # forge fmt/test + web build + e2e
 │   └── deploy-pages.yml       # auto-deploy the web demo to GitHub Pages

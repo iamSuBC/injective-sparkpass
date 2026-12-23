@@ -1,6 +1,7 @@
 import { ArrowRight, Check, Clock, Coins, Fuel, Percent, Zap } from 'lucide-react';
 import type { Campaign, UserCoupon } from '../lib/types';
 import { fmtUsd, pct, timeLeft } from '../lib/format';
+import { loc, useI18n } from '../lib/i18n';
 
 interface CouponCardProps {
   campaign: Campaign;
@@ -12,6 +13,8 @@ interface CouponCardProps {
 }
 
 export function CouponCard({ campaign, coupon, mode = 'claim', busy = false, onClaim, onUse }: CouponCardProps) {
+  const { lang } = useI18n();
+  const en = lang === 'en';
   const claimed = Boolean(coupon);
   const remaining = coupon ? Math.max(0, campaign.freeGasUses - coupon.gasUsed) : campaign.freeGasUses;
   const exhausted = claimed && remaining === 0;
@@ -20,42 +23,43 @@ export function CouponCard({ campaign, coupon, mode = 'claim', busy = false, onC
   const usable = claimed && !exhausted && !expired && campaign.active;
   const budgetPct = campaign.rebateBudget > 0 ? Math.min(100, (campaign.rebateSpent / campaign.rebateBudget) * 100) : 0;
 
-  let actionLabel = '立即领取';
+  let actionLabel = en ? 'Claim now' : '立即领取';
   let actionIcon = <Zap size={15} />;
   let actionDisabled = false;
   let action: (() => void) | undefined = onClaim;
 
   if (busy) {
-    actionLabel = '上链确认中…';
+    actionLabel = en ? 'Confirming…' : '上链确认中…';
     actionDisabled = true;
   } else if (claimed) {
     if (usable) {
-      actionLabel = '去使用';
+      actionLabel = en ? 'Use it' : '去使用';
       actionIcon = <ArrowRight size={15} />;
       action = onUse;
     } else if (exhausted) {
-      actionLabel = '次数已用完';
+      actionLabel = en ? 'No uses left' : '次数已用完';
       actionIcon = <Check size={15} />;
       actionDisabled = true;
     } else if (expired) {
-      actionLabel = '已过期';
+      actionLabel = en ? 'Expired' : '已过期';
       actionDisabled = true;
     } else {
-      actionLabel = '活动已暂停';
+      actionLabel = en ? 'Paused' : '活动已暂停';
       actionDisabled = true;
     }
   } else if (expired) {
-    actionLabel = '已结束';
+    actionLabel = en ? 'Ended' : '已结束';
     actionDisabled = true;
   } else if (!campaign.active) {
-    actionLabel = '活动已暂停';
+    actionLabel = en ? 'Paused' : '活动已暂停';
     actionDisabled = true;
   } else if (soldOut) {
-    actionLabel = '已领完';
+    actionLabel = en ? 'Sold out' : '已领完';
     actionDisabled = true;
   }
 
-  const stamp = claimed ? (exhausted ? '已用完' : expired ? '已过期' : '已领取') : null;
+  const stamp = claimed ? (exhausted ? (en ? 'Used up' : '已用完') : expired ? (en ? 'Expired' : '已过期') : en ? 'Claimed' : '已领取') : null;
+  const stampShort = exhausted ? (en ? 'Used up' : '已用完') : expired ? (en ? 'Expired' : '已过期') : en ? 'Claimed' : '已领取';
 
   return (
     <article
@@ -74,28 +78,26 @@ export function CouponCard({ campaign, coupon, mode = 'claim', busy = false, onC
         </div>
 
         <div className="ticket__title-row">
-          <h3 className="ticket__title">{campaign.name}</h3>
-          {campaign.tag && !claimed && <span className="ticket__tag">{campaign.tag}</span>}
-          {claimed && mode === 'compact' && (
-            <span className="ticket__tag">{exhausted ? '已用完' : expired ? '已过期' : '已领取'}</span>
-          )}
+          <h3 className="ticket__title">{loc(lang, campaign.name, campaign.nameEn)}</h3>
+          {campaign.tag && !claimed && <span className="ticket__tag">{loc(lang, campaign.tag, campaign.tagEn)}</span>}
+          {claimed && mode === 'compact' && <span className="ticket__tag">{stampShort}</span>}
         </div>
 
-        {mode !== 'compact' && <p className="ticket__desc">{campaign.description}</p>}
+        {mode !== 'compact' && <p className="ticket__desc">{loc(lang, campaign.description, campaign.descriptionEn)}</p>}
 
         <div className="ticket__perks">
           <span className="perk">
             <Fuel size={13} />
-            免 Gas <b>×{campaign.freeGasUses}</b>
+            {en ? 'Free gas' : '免 Gas'} <b>×{campaign.freeGasUses}</b>
           </span>
           <span className="perk">
             <Percent size={13} />
-            手续费返现 <b>{pct(campaign.rebateBps)}</b>
+            {en ? 'Fee rebate' : '手续费返现'} <b>{pct(campaign.rebateBps)}</b>
           </span>
           {mode !== 'compact' && (
             <span className="perk perk--ghost">
               <Coins size={13} />
-              单人上限 <b>${campaign.rebateCapPerUser}</b>
+              {en ? 'Per-user cap' : '单人上限'} <b>${campaign.rebateCapPerUser}</b>
             </span>
           )}
         </div>
@@ -103,7 +105,7 @@ export function CouponCard({ campaign, coupon, mode = 'claim', busy = false, onC
         {mode === 'claim' && (
           <div className="ticket__budget">
             <div className="ticket__budget-head">
-              <span>返现池已用</span>
+              <span>{en ? 'Rebate pool used' : '返现池已用'}</span>
               <b>
                 {fmtUsd(campaign.rebateSpent)} / {fmtUsd(campaign.rebateBudget, 0)}
               </b>
@@ -117,10 +119,12 @@ export function CouponCard({ campaign, coupon, mode = 'claim', busy = false, onC
         {mode === 'compact' && claimed && (
           <div className="ticket__mini-progress">
             <span>
-              剩余免 Gas <b>{remaining}</b> / {campaign.freeGasUses} 次
+              {en ? 'Free gas left ' : '剩余免 Gas '}
+              <b>{remaining}</b> / {campaign.freeGasUses} {en ? 'uses' : '次'}
             </span>
             <span>
-              已返现 <b>{fmtUsd(coupon?.rebateEarned ?? 0)}</b>
+              {en ? 'Rebated ' : '已返现 '}
+              <b>{fmtUsd(coupon?.rebateEarned ?? 0)}</b>
             </span>
           </div>
         )}
@@ -128,11 +132,14 @@ export function CouponCard({ campaign, coupon, mode = 'claim', busy = false, onC
 
       <div className="ticket__stub">
         <div className="ticket__stub-left">
-          <span className="ticket__sponsor">{campaign.sponsor}</span>
+          <span className="ticket__sponsor">{loc(lang, campaign.sponsor, campaign.sponsorEn)}</span>
           <span className="ticket__expiry">
             <Clock size={12} />
-            {timeLeft(campaign.expiry)}
-            {mode === 'claim' && ` · 已领 ${campaign.claimedCount}/${campaign.claimLimit}`}
+            {timeLeft(campaign.expiry, lang)}
+            {mode === 'claim' &&
+              (en
+                ? ` · ${campaign.claimedCount}/${campaign.claimLimit} claimed`
+                : ` · 已领 ${campaign.claimedCount}/${campaign.claimLimit}`)}
           </span>
         </div>
 
@@ -147,7 +154,7 @@ export function CouponCard({ campaign, coupon, mode = 'claim', busy = false, onC
             {actionLabel}
           </button>
         ) : (
-          <span className="ticket__stub-mark">仅限 INJECTIVE</span>
+          <span className="ticket__stub-mark">{en ? 'INJECTIVE ONLY' : '仅限 INJECTIVE'}</span>
         )}
       </div>
 

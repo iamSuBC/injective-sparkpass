@@ -51,7 +51,7 @@ const browser = await launchBrowser();
 // Desktop: full visitor journey
 // ---------------------------------------------------------------------------
 await runSection('desktop · visitor journey', async () => {
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'zh-CN' });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(`pageerror: ${e}`));
   page.on('console', (m) => {
@@ -135,10 +135,72 @@ await runSection('desktop · visitor journey', async () => {
 });
 
 // ---------------------------------------------------------------------------
+// Bilingual: browser language detection + manual zh ⇄ en toggle
+// ---------------------------------------------------------------------------
+await runSection('bilingual · zh ⇄ en', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'en-US' });
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => errors.push(`i18n pageerror: ${e}`));
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(`i18n console: ${m.text()}`);
+  });
+
+  await page.goto(base, { waitUntil: 'networkidle' });
+  check('en-US browser boots in English', (await page.locator('.hero-title').innerText()).includes("Don't airdrop"));
+  check('html lang is en', (await page.evaluate(() => document.documentElement.lang)) === 'en');
+  check('nav is English', (await page.locator('.nav-tab').first().innerText()).includes('Home'));
+  check('title is English', (await page.title()).includes('Experience Pass'));
+
+  // toggle to Chinese and confirm it sticks across a reload
+  await page.locator('.lang-toggle').click();
+  await page.waitForFunction(() => document.documentElement.lang === 'zh-CN');
+  check('toggle switches to Chinese', (await page.locator('.hero-title').innerText()).includes('不撒币'));
+  check('title switches to Chinese', (await page.title()).includes('体验券'));
+  await page.reload({ waitUntil: 'networkidle' });
+  check('language choice survives reload', (await page.locator('.hero-title').innerText()).includes('不撒币'));
+
+  // back to English and walk the whole flow in English
+  await page.locator('.lang-toggle').click();
+  await page.waitForFunction(() => document.documentElement.lang === 'en');
+  await page.locator('.nav-tab', { hasText: 'Claim' }).first().click();
+  await page.waitForSelector('.coupon-grid');
+  check('claim page in English', (await page.locator('.page-title').innerText()) === 'Claim Center');
+  await page.locator('button', { hasText: 'Claim now' }).first().click();
+  await page.waitForSelector('button:has-text("Use it")', { timeout: 5000 });
+  check('claim toast in English', (await page.locator('.toast').last().innerText()).includes('Pass claimed'));
+
+  await page.locator('button', { hasText: 'Use it' }).first().click();
+  await page.waitForSelector('.amount-input input');
+  check('trading desk in English', (await page.locator('.page-title').innerText()) === 'Trading Desk');
+  await page.locator('button', { hasText: 'Confirm buy' }).click();
+  await page.waitForSelector('.modal--success', { timeout: 8000 });
+  const modal = (await page.locator('.modal--success').innerText()).replace(/\s+/g, ' ');
+  check(
+    'English settlement modal',
+    modal.includes('Pass redeemed') && modal.includes('+$0.20') && modal.includes('$500.80'),
+  );
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.modal--success', { state: 'detached', timeout: 3000 });
+
+  await page.locator('.nav-tab', { hasText: 'Sponsor' }).first().click();
+  await page.waitForSelector('.kpi-card');
+  check('sponsor console in English', (await page.locator('.page-title').innerText()) === 'Sponsor Console');
+  await page.locator('.nav-tab', { hasText: 'Ledger' }).first().click();
+  await page.waitForSelector('.ledger-row');
+  check('ledger in English', (await page.locator('.page-title').innerText()) === 'On-chain Ledger');
+  check(
+    'ledger events translated',
+    (await page.locator('.ledger-row').first().innerText()).includes('bought'),
+  );
+
+  await ctx.close();
+});
+
+// ---------------------------------------------------------------------------
 // Mobile: layout sanity at 390px
 // ---------------------------------------------------------------------------
 await runSection('mobile 390px · layout', async () => {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'zh-CN' });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(`mobile pageerror: ${e}`));
   await page.goto(base, { waitUntil: 'networkidle' });
@@ -151,6 +213,9 @@ await runSection('mobile 390px · layout', async () => {
     }),
   );
   check('all 5 nav tabs fit on screen', tabs.length === 5 && tabs.every((t) => t.right <= 390 && t.left >= 0));
+
+  const toggleBox = await page.locator('.lang-toggle').boundingBox();
+  check('language toggle visible on mobile', Boolean(toggleBox) && toggleBox.x >= 0 && toggleBox.x + toggleBox.width <= 390);
 
   for (const label of ['首页', '领券中心', '体验交易', '活动后台', '链上账本']) {
     await page.locator('.nav-tab', { hasText: label }).first().click();

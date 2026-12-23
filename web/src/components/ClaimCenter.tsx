@@ -4,6 +4,7 @@ import { ArrowRight, Coins, Fuel, Info, ScrollText, Ticket, Wallet } from 'lucid
 import type { Campaign } from '../lib/types';
 import type { SparkPassApi } from '../lib/useSparkPass';
 import { fmtUsd, shortAddress } from '../lib/format';
+import { loc, useI18n } from '../lib/i18n';
 import { CouponCard } from './CouponCard';
 
 interface ClaimCenterProps {
@@ -12,6 +13,8 @@ interface ClaimCenterProps {
 
 export function ClaimCenter({ api }: ClaimCenterProps) {
   const { state } = api;
+  const { lang } = useI18n();
+  const en = lang === 'en';
   const [busyId, setBusyId] = useState<number | null>(null);
 
   const claimedCount = state.coupons.length;
@@ -27,13 +30,14 @@ export function ClaimCenter({ api }: ClaimCenterProps) {
       const res = api.claim(campaign.id);
       setBusyId(null);
       if (res.ok) {
+        const name = loc(lang, campaign.name, campaign.nameEn);
         api.pushToast({
           tone: 'success',
-          title: '领取成功',
-          message: `「${campaign.name}」已进入券包 · 区块 #${res.block}`,
+          title: en ? 'Pass claimed' : '领取成功',
+          message: en ? `"${name}" is in your wallet · block #${res.block}` : `「${name}」已进入券包 · 区块 #${res.block}`,
         });
       } else {
-        api.pushToast({ tone: 'warn', title: '领取失败', message: res.error });
+        api.pushToast({ tone: 'warn', title: en ? 'Claim failed' : '领取失败', message: res.error });
       }
     }, 720);
   };
@@ -43,8 +47,12 @@ export function ClaimCenter({ api }: ClaimCenterProps) {
       <div className="page-head">
         <div>
           <span className="kicker">CLAIM CENTER</span>
-          <h1 className="page-title">领券中心</h1>
-          <p className="page-sub">挑一张体验券，领完直接去体验交易台用。每个地址每个活动限领 1 张。</p>
+          <h1 className="page-title">{en ? 'Claim Center' : '领券中心'}</h1>
+          <p className="page-sub">
+            {en
+              ? 'Pick a pass and head straight to the trading desk. One per address per campaign.'
+              : '挑一张体验券，领完直接去体验交易台用。每个地址每个活动限领 1 张。'}
+          </p>
         </div>
 
         <div className="wallet-strip">
@@ -53,7 +61,7 @@ export function ClaimCenter({ api }: ClaimCenterProps) {
               <Wallet size={15} />
             </span>
             <div>
-              <em>我的地址</em>
+              <em>{en ? 'My address' : '我的地址'}</em>
               <b>{shortAddress(state.user.address)}</b>
             </div>
           </div>
@@ -62,8 +70,8 @@ export function ClaimCenter({ api }: ClaimCenterProps) {
               <Ticket size={15} />
             </span>
             <div>
-              <em>已领券</em>
-              <b>{claimedCount} 张</b>
+              <em>{en ? 'Passes' : '已领券'}</em>
+              <b>{en ? `${claimedCount}` : `${claimedCount} 张`}</b>
             </div>
           </div>
           <div className="wallet-strip__item">
@@ -71,8 +79,8 @@ export function ClaimCenter({ api }: ClaimCenterProps) {
               <Fuel size={15} />
             </span>
             <div>
-              <em>剩余免 Gas</em>
-              <b>{remainingGas} 次</b>
+              <em>{en ? 'Free gas left' : '剩余免 Gas'}</em>
+              <b>{en ? `${remainingGas} uses` : `${remainingGas} 次`}</b>
             </div>
           </div>
           <div className="wallet-strip__item">
@@ -80,7 +88,7 @@ export function ClaimCenter({ api }: ClaimCenterProps) {
               <Coins size={15} />
             </span>
             <div>
-              <em>累计返现</em>
+              <em>{en ? 'Total rebates' : '累计返现'}</em>
               <b>{fmtUsd(state.user.totalRebate)}</b>
             </div>
           </div>
@@ -89,7 +97,7 @@ export function ClaimCenter({ api }: ClaimCenterProps) {
 
       {state.coupons.length > 0 && (
         <motion.div className="my-coupons" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
-          <span className="my-coupons__label">我的券包</span>
+          <span className="my-coupons__label">{en ? 'My passes' : '我的券包'}</span>
           <div className="my-coupons__list">
             {state.coupons.map((coupon) => {
               const c = state.campaigns.find((x) => x.id === coupon.campaignId);
@@ -104,8 +112,8 @@ export function ClaimCenter({ api }: ClaimCenterProps) {
                   disabled={!usable}
                 >
                   <i className={`dot dot--${c.theme}`} />
-                  <span>{c.name}</span>
-                  <b>{left > 0 ? `剩 ${left} 次` : '已用完'}</b>
+                  <span>{loc(lang, c.name, c.nameEn)}</span>
+                  <b>{left > 0 ? (en ? `${left} left` : `剩 ${left} 次`) : en ? 'Used up' : '已用完'}</b>
                   {usable && <ArrowRight size={13} />}
                 </button>
               );
@@ -140,12 +148,22 @@ export function ClaimCenter({ api }: ClaimCenterProps) {
       <div className="claim-note">
         <Info size={15} />
         <span>
-          券是 ERC-1155 SBT，不可转赠；返现来自活动预算，按手续费比例与单人上限自动封顶。演示环境使用模拟账本，规则与
-          <code>contracts/src/SparkPass.sol</code> 一致。
+          {en ? (
+            <>
+              Passes are ERC-1155 SBTs and cannot be transferred. Rebates come from the campaign budget, capped by fee
+              share and a per-user limit. The demo uses a simulated ledger whose rules match{' '}
+              <code>contracts/src/SparkPass.sol</code>.
+            </>
+          ) : (
+            <>
+              券是 ERC-1155 SBT，不可转赠；返现来自活动预算，按手续费比例与单人上限自动封顶。演示环境使用模拟账本，规则与
+              <code>contracts/src/SparkPass.sol</code> 一致。
+            </>
+          )}
         </span>
         <button className="link-btn" onClick={() => api.setView('ledger')}>
           <ScrollText size={14} />
-          看链上账本
+          {en ? 'View ledger' : '看链上账本'}
         </button>
       </div>
     </div>

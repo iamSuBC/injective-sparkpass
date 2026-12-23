@@ -58,12 +58,14 @@ Gas 费              ≈ 0.0000104 INJ ≈ $0.0002  → 券抵扣（免 1 次）
 
 左下角的「新手引导」胶囊会带第一次来的访客走完 领券 → 用券 → 查账 三步（进度随状态自动打勾，可关闭）。
 
+界面支持 **中文 / English** 一键切换（导航栏右上角地球按钮）：默认跟随浏览器语言，选择会被记住；所有页面文案、种子活动、账本事件与错误提示都有英文版本。
+
 ```bash
 cd web
 npm install
 npm run dev        # http://127.0.0.1:5173
 # 或 npm run build && npm run preview
-npm run e2e        # Playwright 冒烟测试：28 项检查（领券 / 用券 / 返现 / 后台 / 账本 / 刷新保持 / 重置 / 移动端）
+npm run e2e        # Playwright 冒烟测试：43 项检查（领券 / 用券 / 返现 / 后台 / 账本 / 刷新保持 / 重置 / 中英切换 / 移动端）
 ```
 
 仓库根目录还有快捷命令：`make dev` · `make build` · `make test` · `make fmt` · `make demo`（本地 Anvil 真实上链演示）。
@@ -133,7 +135,7 @@ forge script script/Deploy.s.sol \
 │   └── script/Deploy.s.sol, local-demo.sh
 ├── web/                       # Vite + React + TypeScript 演示应用
 │   ├── e2e/smoke.mjs          # Playwright 冒烟测试（npm run e2e）
-│   └── src/...
+│   └── src/...                # lib/i18n.tsx 提供中文 / English 切换
 ├── .github/workflows/
 │   ├── ci.yml                 # forge fmt/test + web build + e2e
 │   └── deploy-pages.yml       # 自动部署 web 演示到 GitHub Pages

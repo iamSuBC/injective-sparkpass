@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2, Info, TriangleAlert, X, XCircle } from 'lucide-react';
 import type { ToastItem } from '../lib/useSparkPass';
+import { useI18n } from '../lib/i18n';
 
 interface ToastsProps {
   toasts: ToastItem[];
@@ -15,6 +16,7 @@ const ICONS = {
 } as const;
 
 export function Toasts({ toasts, onDismiss }: ToastsProps) {
+  const { lang } = useI18n();
   return (
     <div className="toast-stack" aria-live="polite">
       <AnimatePresence initial={false}>
@@ -36,7 +38,11 @@ export function Toasts({ toasts, onDismiss }: ToastsProps) {
                 <strong>{toast.title}</strong>
                 {toast.message && <span>{toast.message}</span>}
               </div>
-              <button className="toast__close" onClick={() => onDismiss(toast.id)} aria-label="关闭提示">
+              <button
+                className="toast__close"
+                onClick={() => onDismiss(toast.id)}
+                aria-label={lang === 'en' ? 'Dismiss' : '关闭提示'}
+              >
                 <X size={14} />
               </button>
             </motion.div>

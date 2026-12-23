@@ -7,9 +7,13 @@ export type EventType = 'campaign' | 'claim' | 'trade' | 'rebate' | 'gas' | 'fun
 export interface Campaign {
   id: number;
   name: string;
+  /** English display variants (seed campaigns carry them; user-created ones fall back to the base text) */
+  nameEn?: string;
   partner: string;
   sponsor: string;
+  sponsorEn?: string;
   description: string;
+  descriptionEn?: string;
   freeGasUses: number;
   /** share of the trading fee rebated to the user, in bps (2000 = 20%) */
   rebateBps: number;
@@ -25,6 +29,7 @@ export interface Campaign {
   active: boolean;
   theme: CouponTheme;
   tag?: string;
+  tagEn?: string;
   dailyClaims: number[];
   dailyUses: number[];
 }
@@ -46,7 +51,9 @@ export interface LedgerEvent {
   user?: string;
   title: string;
   detail: string;
+  detailEn?: string;
   amount?: string;
+  amountEn?: string;
   tone?: 'plus' | 'minus' | 'neutral';
 }
 
@@ -85,6 +92,7 @@ export interface TradeResult {
   txHash: string;
   block: number;
   campaignName: string;
+  campaignNameEn?: string;
   side: 'buy' | 'sell';
   amount: number;
   fee: number;
