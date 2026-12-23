@@ -63,6 +63,8 @@ npm run dev        # http://127.0.0.1:5173
 # or: npm run build && npm run preview
 ```
 
+Shortcuts at the repo root: `make dev` · `make build` · `make test` · `make fmt` · `make demo` (real local Anvil run).
+
 More screenshots: [Claim Center](docs/screenshots/02-claim.png) · [Trade Desk](docs/screenshots/03-trade.png) · [Trade success](docs/screenshots/04-success.png) · [Sponsor Dashboard](docs/screenshots/05-sponsor.png) · [Ledger](docs/screenshots/06-ledger.png)
 
 > **Demo boundary**: the web app uses a simulated ledger persisted in browser localStorage (survives refresh, one-click reset on the Ledger page) so it opens with zero dependencies. The real on-chain logic lives in `contracts/` — covered by tests and executed for real on a local Anvil chain.
@@ -136,6 +138,7 @@ forge script script/Deploy.s.sol \
 │   └── screenshots/
 ├── README.md                  # 中文
 ├── README.en.md               # English
+├── Makefile                   # dev / build / test / fmt / demo shortcuts
 └── LICENSE                    # MIT
 ```
 

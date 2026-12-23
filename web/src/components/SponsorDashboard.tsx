@@ -19,6 +19,7 @@ import {
 import type { CouponTheme, EventType } from '../lib/types';
 import type { SparkPassApi } from '../lib/useSparkPass';
 import { copyText, fmtInj, fmtNum, fmtUsd, pct, shortHash, timeLeft } from '../lib/format';
+import { useEscape } from '../lib/useEscape';
 
 interface SponsorDashboardProps {
   api: SparkPassApi;
@@ -68,6 +69,7 @@ export function SponsorDashboard({ api }: SponsorDashboardProps) {
   const { state } = api;
   const [selectedId, setSelectedId] = useState<number>(state.campaigns[0]?.id ?? 1);
   const [showNew, setShowNew] = useState(false);
+  useEscape(showNew, () => setShowNew(false));
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [formError, setFormError] = useState('');
   const [creating, setCreating] = useState(false);

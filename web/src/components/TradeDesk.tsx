@@ -23,6 +23,7 @@ import type { TradeResult } from '../lib/types';
 import type { SparkPassApi } from '../lib/useSparkPass';
 import { FEE_BPS, FEE_RATE, GAS_PER_USE_INJ, PRICE_SERIES } from '../lib/data';
 import { copyText, fmtNum, fmtUsd, fmtUsdSigned, shortHash } from '../lib/format';
+import { useEscape } from '../lib/useEscape';
 import { CouponCard } from './CouponCard';
 
 interface TradeDeskProps {
@@ -67,6 +68,7 @@ export function TradeDesk({ api }: TradeDeskProps) {
   const [amountStr, setAmountStr] = useState('500');
   const [processingStep, setProcessingStep] = useState<number | null>(null);
   const [result, setResult] = useState<TradeResult | null>(null);
+  useEscape(result !== null, () => setResult(null));
 
   const claimed = useMemo(
     () =>
