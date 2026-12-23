@@ -2,17 +2,24 @@ import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, Check, Compass, X } from 'lucide-react';
 import type { SparkPassApi } from '../lib/useSparkPass';
-import { useI18n } from '../lib/i18n';
+import { useI18n, type MessageKey } from '../lib/i18n';
 
 interface GuideProps {
   api: SparkPassApi;
 }
 
+interface GuideStep {
+  key: string;
+  titleKey: MessageKey;
+  hintKey: MessageKey;
+  done: boolean;
+  action: () => void;
+}
+
 /** First-run guide: a small pill that walks a new visitor through claim → redeem → inspect. */
 export function Guide({ api }: GuideProps) {
   const { state } = api;
-  const { lang } = useI18n();
-  const en = lang === 'en';
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
 
   if (state.guideHidden) return null;
@@ -26,11 +33,11 @@ export function Guide({ api }: GuideProps) {
     return c && c.active && c.expiry > Date.now() && coupon.gasUsed < c.freeGasUses;
   });
 
-  const steps = [
+  const steps: GuideStep[] = [
     {
       key: 'claim',
-      title: en ? 'Claim a pass' : '领一张体验券',
-      hint: en ? 'SBT pass, non-transferable' : 'SBT 券，不可转赠',
+      titleKey: 'guide.step1t',
+      hintKey: 'guide.step1h',
       done: claimed,
       action: () => {
         api.setView('claim');
@@ -39,8 +46,8 @@ export function Guide({ api }: GuideProps) {
     },
     {
       key: 'trade',
-      title: en ? 'Trade once with the pass' : '用券完成一笔交易',
-      hint: en ? 'Free gas + fee rebate' : '免 Gas + 手续费返现',
+      titleKey: 'guide.step2t',
+      hintKey: 'guide.step2h',
       done: traded,
       action: () => {
         if (usable) api.goTrade(usable.campaignId);
@@ -50,8 +57,8 @@ export function Guide({ api }: GuideProps) {
     },
     {
       key: 'peek',
-      title: en ? 'Explore the console & ledger' : '逛逛活动后台与账本',
-      hint: en ? 'See how budget is redeemed' : '看预算怎么被核销',
+      titleKey: 'guide.step3t',
+      hintKey: 'guide.step3h',
       done: peeked,
       action: () => {
         api.setView(state.visited?.sponsor ? 'ledger' : 'sponsor');
@@ -77,22 +84,10 @@ export function Guide({ api }: GuideProps) {
           >
             <div className="guide__head">
               <div>
-                <b>{allDone ? (en ? 'All done' : '体验完成') : en ? 'SparkPass in 3 steps' : '3 步体验 SparkPass'}</b>
-                <span>
-                  {allDone
-                    ? en
-                      ? "You've claimed, redeemed and checked the books."
-                      : '你已经走完领券、核销、查账全流程。'
-                    : en
-                      ? 'Follow along — about 30 seconds.'
-                      : '跟着做一遍，大约 30 秒。'}
-                </span>
+                <b>{allDone ? t('guide.allDone') : t('guide.head')}</b>
+                <span>{allDone ? t('guide.doneSub') : t('guide.headSub')}</span>
               </div>
-              <button
-                className="guide__close"
-                onClick={api.dismissGuide}
-                aria-label={en ? 'Hide this guide' : '不再显示引导'}
-              >
+              <button className="guide__close" onClick={api.dismissGuide} aria-label={t('guide.hide')}>
                 <X size={14} />
               </button>
             </div>
@@ -105,8 +100,8 @@ export function Guide({ api }: GuideProps) {
                   <button className="guide__step" onClick={step.action}>
                     <span className="guide__dot">{step.done ? <Check size={12} /> : i + 1}</span>
                     <span className="guide__text">
-                      <b>{step.title}</b>
-                      <em>{step.hint}</em>
+                      <b>{t(step.titleKey)}</b>
+                      <em>{t(step.hintKey)}</em>
                     </span>
                     {!step.done && <ArrowRight size={14} />}
                   </button>
@@ -121,10 +116,10 @@ export function Guide({ api }: GuideProps) {
         className={`guide__pill ${allDone ? 'is-done' : ''}`}
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        aria-label={en ? 'Quick tour' : '新手引导'}
+        aria-label={t('guide.aria')}
       >
         {allDone ? <Check size={15} /> : <Compass size={15} />}
-        <span>{allDone ? (en ? 'Done' : '体验完成') : en ? 'Quick tour' : '新手引导'}</span>
+        <span>{allDone ? t('guide.allDone') : t('guide.pill')}</span>
         <span className="guide__count">{doneCount}/3</span>
       </button>
     </div>

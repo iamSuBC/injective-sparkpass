@@ -16,7 +16,7 @@ const ICONS = {
 } as const;
 
 export function Toasts({ toasts, onDismiss }: ToastsProps) {
-  const { lang } = useI18n();
+  const { t } = useI18n();
   return (
     <div className="toast-stack" aria-live="polite">
       <AnimatePresence initial={false}>
@@ -41,7 +41,7 @@ export function Toasts({ toasts, onDismiss }: ToastsProps) {
               <button
                 className="toast__close"
                 onClick={() => onDismiss(toast.id)}
-                aria-label={lang === 'en' ? 'Dismiss' : '关闭提示'}
+                aria-label={t('toast.dismiss')}
               >
                 <X size={14} />
               </button>

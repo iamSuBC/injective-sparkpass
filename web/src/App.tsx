@@ -15,8 +15,7 @@ import { Logo } from './components/Logo';
 export default function App() {
   const api = useSparkPass();
   const { state } = api;
-  const { lang } = useI18n();
-  const en = lang === 'en';
+  const { t } = useI18n();
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -66,36 +65,19 @@ export default function App() {
             <Logo size={30} />
             <div>
               <b>SparkPass</b>
-              <span>{en ? 'Injective Experience Pass · concept demo' : 'Injective 体验券 · 概念 demo'}</span>
+              <span>{t('footer.sub')}</span>
             </div>
           </div>
           <p>
-            {en ? (
-              <>
-                Don&apos;t airdrop — drop experience passes. The demo ledger lives in your browser and can be reset from
-                the On-chain Ledger page; contract source and 27 tests are in{' '}
-                <a
-                  href="https://github.com/iamSuBC/injective-sparkpass/tree/main/contracts"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  GitHub · contracts/
-                </a>
-                . Not investment advice.
-              </>
-            ) : (
-              <>
-                不撒币，发体验券。演示账本保存在浏览器本地，可在「链上账本」一键重置；合约源码与 27 个测试见{' '}
-                <a
-                  href="https://github.com/iamSuBC/injective-sparkpass/tree/main/contracts"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  GitHub · contracts/
-                </a>
-                ，非投资建议。
-              </>
-            )}
+            {t('footer.p1')}
+            <a
+              href="https://github.com/iamSuBC/injective-sparkpass/tree/main/contracts"
+              target="_blank"
+              rel="noreferrer"
+            >
+              GitHub · contracts/
+            </a>
+            {t('footer.p2')}
           </p>
           <span className="footer-meta">Season 0 · Injective Testnet 1439</span>
         </div>

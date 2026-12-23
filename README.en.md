@@ -58,14 +58,14 @@ Zero config, pure frontend, simulated ledger, rules identical to the contract. F
 
 A small "first-run guide" pill in the bottom-left walks new visitors through claim → redeem → inspect (steps tick themselves off as state changes, and it can be dismissed).
 
-The UI supports **中文 / English** with one click (globe button at the top-right of the navbar): it follows the browser language by default, remembers your choice, and every page, seed campaign, ledger event and error message has an English version.
+The UI supports **5 languages**: 中文 / English / 日本語 / العربية (right-to-left, RTL) / Tiếng Việt. Pick one from the globe menu at the top-right of the navbar: it follows the browser language by default and remembers your choice; every page, seed campaign, ledger event and error message is translated, and Arabic flips the whole layout to RTL automatically.
 
 ```bash
 cd web
 npm install
 npm run dev        # http://127.0.0.1:5173
 # or: npm run build && npm run preview
-npm run e2e        # Playwright smoke test: 43 checks (claim / trade / rebate / dashboard / ledger / persistence / reset / zh⇄en switch / mobile)
+npm run e2e        # Playwright smoke test: 81 checks (claim / trade / rebate / dashboard / ledger / persistence / reset / 5 languages & RTL / browser language detection / mobile)
 ```
 
 Shortcuts at the repo root: `make dev` · `make build` · `make test` · `make fmt` · `make demo` (real local Anvil run).
@@ -135,7 +135,7 @@ forge script script/Deploy.s.sol \
 │   └── script/Deploy.s.sol, local-demo.sh
 ├── web/                       # Vite + React + TypeScript demo app
 │   ├── e2e/smoke.mjs          # Playwright smoke test (npm run e2e)
-│   └── src/...                # lib/i18n.tsx powers the 中文 / English switch
+│   └── src/...                # lib/i18n.tsx + lib/locales/{zh,en,ja,ar,vi}.ts: 5 languages & RTL
 ├── .github/workflows/
 │   ├── ci.yml                 # forge fmt/test + web build + e2e
 │   └── deploy-pages.yml       # auto-deploy the web demo to GitHub Pages

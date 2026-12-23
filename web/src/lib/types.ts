@@ -1,5 +1,11 @@
 export type View = 'home' | 'claim' | 'trade' | 'sponsor' | 'ledger';
 
+/** UI languages: Simplified Chinese (source), English, Japanese, Arabic (RTL), Vietnamese. */
+export type Lang = 'zh' | 'en' | 'ja' | 'ar' | 'vi';
+
+/** Translations for non-Chinese locales; missing entries fall back to the base (Chinese) text. */
+export type Localized = Partial<Record<Exclude<Lang, 'zh'>, string>>;
+
 export type CouponTheme = 'cyan' | 'violet' | 'amber';
 
 export type EventType = 'campaign' | 'claim' | 'trade' | 'rebate' | 'gas' | 'fund' | 'pause';
@@ -7,13 +13,13 @@ export type EventType = 'campaign' | 'claim' | 'trade' | 'rebate' | 'gas' | 'fun
 export interface Campaign {
   id: number;
   name: string;
-  /** English display variants (seed campaigns carry them; user-created ones fall back to the base text) */
-  nameEn?: string;
+  /** Translations of the name / sponsor / description / tag (seed campaigns carry them; user-created ones fall back) */
+  nameI18n?: Localized;
   partner: string;
   sponsor: string;
-  sponsorEn?: string;
+  sponsorI18n?: Localized;
   description: string;
-  descriptionEn?: string;
+  descriptionI18n?: Localized;
   freeGasUses: number;
   /** share of the trading fee rebated to the user, in bps (2000 = 20%) */
   rebateBps: number;
@@ -29,7 +35,7 @@ export interface Campaign {
   active: boolean;
   theme: CouponTheme;
   tag?: string;
-  tagEn?: string;
+  tagI18n?: Localized;
   dailyClaims: number[];
   dailyUses: number[];
 }
@@ -51,9 +57,9 @@ export interface LedgerEvent {
   user?: string;
   title: string;
   detail: string;
-  detailEn?: string;
+  detailI18n?: Localized;
   amount?: string;
-  amountEn?: string;
+  amountI18n?: Localized;
   tone?: 'plus' | 'minus' | 'neutral';
 }
 
@@ -92,7 +98,7 @@ export interface TradeResult {
   txHash: string;
   block: number;
   campaignName: string;
-  campaignNameEn?: string;
+  campaignNameI18n?: Localized;
   side: 'buy' | 'sell';
   amount: number;
   fee: number;

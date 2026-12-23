@@ -386,7 +386,7 @@ code {
   display: flex;
   align-items: center;
   gap: 2px;
-  margin-left: 10px;
+  margin-inline-start: 10px;
   padding: 4px;
   border-radius: 999px;
   border: 1px solid var(--line);
@@ -448,10 +448,15 @@ code {
 }
 
 .nav-right {
-  margin-left: auto;
+  margin-inline-start: auto;
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+.lang-picker {
+  position: relative;
+  flex: none;
 }
 
 .lang-toggle {
@@ -468,13 +473,91 @@ code {
   line-height: 1;
   white-space: nowrap;
   flex: none;
-  margin-left: -8px;
+  margin-inline-start: -8px;
   transition: color 0.2s ease, border-color 0.2s ease;
 }
 
-.lang-toggle:hover {
+.lang-toggle:hover,
+.lang-picker.is-open .lang-toggle {
   color: var(--text);
   border-color: rgba(120, 190, 255, 0.35);
+}
+
+.lang-caret {
+  transition: transform 0.2s ease;
+  opacity: 0.7;
+}
+
+.lang-picker.is-open .lang-caret {
+  transform: rotate(180deg);
+}
+
+.lang-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  inset-inline-end: 0;
+  min-width: 176px;
+  padding: 6px;
+  border-radius: 14px;
+  border: 1px solid var(--line-strong);
+  background: rgba(9, 16, 31, 0.97);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 22px 48px -18px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.02) inset;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 80;
+}
+
+.lang-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-align: start;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.lang-menu__item:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+}
+
+.lang-menu__item.is-active {
+  background: rgba(56, 225, 255, 0.1);
+  color: #fff;
+}
+
+.lang-menu__item.is-active svg {
+  color: var(--cyan);
+}
+
+.lang-menu__short {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 7px;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+}
+
+.lang-menu__label {
+  flex: 1;
+  text-align: start;
 }
 
 .net-pill {
@@ -594,6 +677,12 @@ code {
   font-size: clamp(40px, 5vw, 64px);
   line-height: 1.06;
   letter-spacing: -0.035em;
+}
+
+.hero-title--intl {
+  font-size: clamp(34px, 4.1vw, 56px);
+  line-height: 1.14;
+  letter-spacing: -0.02em;
 }
 
 .grad-text {
@@ -4054,7 +4143,7 @@ code {
   .nav-tabs {
     order: 3;
     width: 100%;
-    margin-left: 0;
+    margin-inline-start: 0;
     overflow-x: auto;
     justify-content: flex-start;
     scrollbar-width: none;
@@ -4065,11 +4154,11 @@ code {
   }
 
   .nav-right {
-    margin-left: auto;
+    margin-inline-start: auto;
   }
 
   .lang-toggle {
-    margin-left: 0;
+    margin-inline-start: 0;
   }
 
   .ledger-head {
@@ -4093,7 +4182,7 @@ code {
 
   .ledger-time {
     grid-area: time;
-    text-align: right;
+    text-align: end;
   }
 
   .event-badge {
@@ -4137,6 +4226,10 @@ code {
 
   .hero-title--en {
     font-size: clamp(32px, 9.4vw, 46px);
+  }
+
+  .hero-title--intl {
+    font-size: clamp(27px, 7.8vw, 40px);
   }
 
   .hero-sub {
@@ -4313,8 +4406,12 @@ code {
     display: none;
   }
 
+  .lang-picker {
+    margin-inline-start: auto;
+  }
+
   .lang-toggle {
-    margin-left: auto;
+    margin-inline-start: 0;
   }
 
   .nav-inner {
@@ -4410,6 +4507,42 @@ code {
   .toast {
     max-width: none;
     min-width: 0;
+  }
+}
+
+/* ==========================================================================
+   RTL (Arabic) adjustments
+   Arabic is a connected script: never letter-space it, and give lines a bit
+   more air. Kickers / eyebrows stay in Latin and keep their tracking.
+   ========================================================================== */
+
+html[dir='rtl'] *:not(.kicker):not(.panel-kicker):not(.eyebrow) {
+  letter-spacing: normal !important;
+}
+
+html[dir='rtl'] .brand-text span {
+  text-transform: none;
+  font-size: 10.5px;
+}
+
+html[dir='rtl'] .hero-title,
+html[dir='rtl'] .hero-title--intl {
+  line-height: 1.24;
+  font-size: clamp(31px, 3.7vw, 50px);
+}
+
+html[dir='rtl'] .hero-sub {
+  line-height: 1.9;
+}
+
+html[dir='rtl'] .ledger-time {
+  text-align: end;
+}
+
+@media (max-width: 760px) {
+  html[dir='rtl'] .hero-title,
+  html[dir='rtl'] .hero-title--intl {
+    font-size: clamp(25px, 7.2vw, 36px);
   }
 }
 

@@ -135,9 +135,16 @@ await runSection('desktop · visitor journey', async () => {
 });
 
 // ---------------------------------------------------------------------------
-// Bilingual: browser language detection + manual zh ⇄ en toggle
+// Multilingual: 5 languages (zh / en / ja / ar RTL / vi), menu picker, persistence
 // ---------------------------------------------------------------------------
-await runSection('bilingual · zh ⇄ en', async () => {
+async function pickLanguage(page, label) {
+  await page.locator('.lang-toggle').click();
+  await page.waitForSelector('.lang-menu');
+  await page.locator('.lang-menu__item', { hasText: label }).click();
+  await page.waitForSelector('.lang-menu', { state: 'detached' });
+}
+
+await runSection('multilingual · 5 languages + RTL', async () => {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'en-US' });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(`i18n pageerror: ${e}`));
@@ -148,19 +155,67 @@ await runSection('bilingual · zh ⇄ en', async () => {
   await page.goto(base, { waitUntil: 'networkidle' });
   check('en-US browser boots in English', (await page.locator('.hero-title').innerText()).includes("Don't airdrop"));
   check('html lang is en', (await page.evaluate(() => document.documentElement.lang)) === 'en');
+  check('html dir is ltr', (await page.evaluate(() => document.documentElement.dir)) === 'ltr');
   check('nav is English', (await page.locator('.nav-tab').first().innerText()).includes('Home'));
   check('title is English', (await page.title()).includes('Experience Pass'));
 
-  // toggle to Chinese and confirm it sticks across a reload
+  // language menu lists all five languages
   await page.locator('.lang-toggle').click();
+  await page.waitForSelector('.lang-menu');
+  check('language menu offers 5 languages', (await page.locator('.lang-menu__item').count()) === 5);
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.lang-menu', { state: 'detached', timeout: 2000 });
+  check('Escape closes the language menu', true);
+
+  // --- Chinese
+  await pickLanguage(page, '中文');
   await page.waitForFunction(() => document.documentElement.lang === 'zh-CN');
-  check('toggle switches to Chinese', (await page.locator('.hero-title').innerText()).includes('不撒币'));
+  check('menu switches to Chinese', (await page.locator('.hero-title').innerText()).includes('不撒币'));
   check('title switches to Chinese', (await page.title()).includes('体验券'));
   await page.reload({ waitUntil: 'networkidle' });
   check('language choice survives reload', (await page.locator('.hero-title').innerText()).includes('不撒币'));
 
-  // back to English and walk the whole flow in English
-  await page.locator('.lang-toggle').click();
+  // --- Japanese
+  await pickLanguage(page, '日本語');
+  await page.waitForFunction(() => document.documentElement.lang === 'ja');
+  check('Japanese html lang', (await page.evaluate(() => document.documentElement.lang)) === 'ja');
+  check('Japanese hero title', (await page.locator('.hero-title').innerText()).includes('体験パス'));
+  check('Japanese nav', (await page.locator('.nav-tab').first().innerText()).includes('ホーム'));
+  check('Japanese page title', (await page.title()).includes('エクスペリエンスパス'));
+  check('Japanese dir is ltr', (await page.evaluate(() => document.documentElement.dir)) === 'ltr');
+  await page.reload({ waitUntil: 'networkidle' });
+  check('Japanese survives reload', (await page.locator('.hero-title').innerText()).includes('体験パス'));
+
+  // --- Arabic (RTL)
+  await pickLanguage(page, 'العربية');
+  await page.waitForFunction(() => document.documentElement.lang === 'ar');
+  check('Arabic html lang', (await page.evaluate(() => document.documentElement.lang)) === 'ar');
+  check('Arabic sets dir=rtl', (await page.evaluate(() => document.documentElement.dir)) === 'rtl');
+  check('Arabic hero title', (await page.locator('.hero-title').innerText()).includes('لا توزيع مجاني'));
+  check('Arabic nav', (await page.locator('.nav-tab').first().innerText()).includes('الرئيسية'));
+  check('Arabic page title', (await page.title()).includes('تصاريح تجربة'));
+  const arOverflowHome = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  check('no horizontal overflow on Arabic home (desktop)', arOverflowHome === 0, `${arOverflowHome}px`);
+  await page.locator('.nav-tab', { hasText: 'الاستلام' }).first().click();
+  await page.waitForSelector('.coupon-grid');
+  const arOverflowClaim = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  check('no horizontal overflow on Arabic claim page (desktop)', arOverflowClaim === 0, `${arOverflowClaim}px`);
+  await page.locator('.nav-tab').first().click();
+  await page.waitForSelector('.hero-title');
+  await page.reload({ waitUntil: 'networkidle' });
+  check('Arabic survives reload', (await page.evaluate(() => document.documentElement.dir)) === 'rtl');
+
+  // --- Vietnamese
+  await pickLanguage(page, 'Tiếng Việt');
+  await page.waitForFunction(() => document.documentElement.lang === 'vi');
+  check('Vietnamese html lang', (await page.evaluate(() => document.documentElement.lang)) === 'vi');
+  check('Vietnamese dir is ltr', (await page.evaluate(() => document.documentElement.dir)) === 'ltr');
+  check('Vietnamese hero title', (await page.locator('.hero-title').innerText()).includes('Đừng airdrop'));
+  check('Vietnamese nav', (await page.locator('.nav-tab').first().innerText()).includes('Trang chủ'));
+  check('Vietnamese page title', (await page.title()).includes('Vé trải nghiệm'));
+
+  // --- back to English and walk the whole flow in English
+  await pickLanguage(page, 'English');
   await page.waitForFunction(() => document.documentElement.lang === 'en');
   await page.locator('.nav-tab', { hasText: 'Claim' }).first().click();
   await page.waitForSelector('.coupon-grid');
@@ -197,6 +252,31 @@ await runSection('bilingual · zh ⇄ en', async () => {
 });
 
 // ---------------------------------------------------------------------------
+// Browser language auto-detection (ja-JP / ar-SA / vi-VN)
+// ---------------------------------------------------------------------------
+await runSection('multilingual · browser auto-detect', async () => {
+  const cases = [
+    { locale: 'ja-JP', lang: 'ja', dir: 'ltr', needle: '体験パス' },
+    { locale: 'ar-SA', lang: 'ar', dir: 'rtl', needle: 'لا توزيع مجاني' },
+    { locale: 'vi-VN', lang: 'vi', dir: 'ltr', needle: 'Đừng airdrop' },
+  ];
+  for (const c of cases) {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: c.locale });
+    const page = await ctx.newPage();
+    page.on('pageerror', (e) => errors.push(`i18n pageerror: ${e}`));
+    await page.goto(base, { waitUntil: 'networkidle' });
+    const state = await page.evaluate(() => ({
+      lang: document.documentElement.lang,
+      dir: document.documentElement.dir,
+    }));
+    check(`${c.locale} browser boots in ${c.lang}`, state.lang === c.lang, state.lang);
+    check(`${c.locale} dir is ${c.dir}`, state.dir === c.dir, state.dir);
+    check(`${c.locale} hero is localized`, (await page.locator('.hero-title').innerText()).includes(c.needle));
+    await ctx.close();
+  }
+});
+
+// ---------------------------------------------------------------------------
 // Mobile: layout sanity at 390px
 // ---------------------------------------------------------------------------
 await runSection('mobile 390px · layout', async () => {
@@ -222,6 +302,23 @@ await runSection('mobile 390px · layout', async () => {
     await page.waitForTimeout(450);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     check(`no horizontal overflow on ${label}`, overflow === 0, `${overflow}px`);
+  }
+
+  // Arabic on a phone: menu stays on screen, RTL layout, no overflow on any page
+  await page.locator('.nav-tab').first().click();
+  await page.waitForSelector('.hero-title');
+  await page.locator('.lang-toggle').click();
+  await page.waitForSelector('.lang-menu');
+  const menuBox = await page.locator('.lang-menu').boundingBox();
+  check('language menu fits on mobile', Boolean(menuBox) && menuBox.x >= 0 && menuBox.x + menuBox.width <= 390);
+  await page.locator('.lang-menu__item', { hasText: 'العربية' }).click();
+  await page.waitForFunction(() => document.documentElement.lang === 'ar');
+  check('mobile switches to Arabic RTL', (await page.evaluate(() => document.documentElement.dir)) === 'rtl');
+  for (const label of ['الرئيسية', 'الاستلام', 'التداول', 'الراعي', 'السجل']) {
+    await page.locator('.nav-tab', { hasText: label }).first().click();
+    await page.waitForTimeout(450);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    check(`no horizontal overflow on Arabic ${label}`, overflow === 0, `${overflow}px`);
   }
   await ctx.close();
 });

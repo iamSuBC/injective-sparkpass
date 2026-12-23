@@ -1,4 +1,4 @@
-import type { Campaign, DemoState, LedgerEvent } from './types';
+import type { Campaign, DemoState, LedgerEvent, Localized } from './types';
 
 export const FEE_BPS = 20; // 0.20% demo taker fee
 export const FEE_RATE = FEE_BPS / 10_000;
@@ -28,17 +28,32 @@ export function seedHash(index: number): string {
   return `0x${(prefix + HASH_TAIL).slice(0, 64)}`;
 }
 
+/** Shorthand: English, Japanese, Arabic, Vietnamese variants. */
+function l(en: string, ja: string, ar: string, vi: string): Localized {
+  return { en, ja, ar, vi };
+}
+
 function buildCampaigns(now: number): Campaign[] {
   return [
     {
       id: 1,
       name: '新手体验券',
-      nameEn: 'Starter Pass',
+      nameI18n: l('Starter Pass', 'スターターパス', 'تصريح البداية', 'Vé Khởi Đầu'),
       partner: 'SparkPass Genesis',
       sponsor: 'Injective 生态新手计划',
-      sponsorEn: 'Injective Starter Program',
+      sponsorI18n: l(
+        'Injective Starter Program',
+        'Injective スタータープログラム',
+        'برنامج Injective للمبتدئين',
+        'Chương trình khởi đầu Injective',
+      ),
       description: '第一次来 Injective？这张券请你体验第一笔链上交易。',
-      descriptionEn: 'First time on Injective? This pass covers your first on-chain trade.',
+      descriptionI18n: l(
+        'First time on Injective? This pass covers your first on-chain trade.',
+        'Injective は初めてですか？このパスが最初のオンチェーン取引をサポートします。',
+        'أول مرة على Injective؟ هذا التصريح يدعوك لتجربة أول صفقة على السلسلة.',
+        'Lần đầu đến Injective? Tấm vé này mời bạn trải nghiệm giao dịch trên chuỗi đầu tiên.',
+      ),
       freeGasUses: 3,
       rebateBps: 2000,
       expiry: now + 7 * DAY,
@@ -53,19 +68,24 @@ function buildCampaigns(now: number): Campaign[] {
       active: true,
       theme: 'cyan',
       tag: '新手必领',
-      tagEn: 'Must-claim',
+      tagI18n: l('Must-claim', '初心者必携', 'ضروري للمبتدئين', 'Nhất định phải nhận'),
       dailyClaims: [12, 18, 22, 26, 19, 31, 0],
       dailyUses: [4, 9, 13, 16, 11, 21, 0],
     },
     {
       id: 2,
       name: 'Helix 首单券',
-      nameEn: 'Helix First Trade',
+      nameI18n: l('Helix First Trade', 'Helix 初回取引パス', 'تصريح Helix للصفقة الأولى', 'Vé đơn đầu Helix'),
       partner: 'Helix DEX',
       sponsor: 'Helix',
-      sponsorEn: 'Helix',
+      sponsorI18n: l('Helix', 'Helix', 'Helix', 'Helix'),
       description: '首单手续费返现 30%，体验 Injective 订单簿的速度。',
-      descriptionEn: "30% off your first trade fee — feel the speed of Injective's order book.",
+      descriptionI18n: l(
+        "30% off your first trade fee — feel the speed of Injective's order book.",
+        '初回取引の手数料を 30% 還元。Injective オーダーブックの速さを体験。',
+        'استرداد 30% من رسوم أول صفقة — جرّب سرعة دفتر أوامر Injective.',
+        'Hoàn 30% phí giao dịch đầu tiên — cảm nhận tốc độ sổ lệnh Injective.',
+      ),
       freeGasUses: 2,
       rebateBps: 3000,
       expiry: now + 14 * DAY,
@@ -80,19 +100,24 @@ function buildCampaigns(now: number): Campaign[] {
       active: true,
       theme: 'violet',
       tag: '返现最高',
-      tagEn: 'Top rebate',
+      tagI18n: l('Top rebate', '還元率最高', 'أعلى استرداد', 'Hoàn cao nhất'),
       dailyClaims: [8, 11, 14, 17, 12, 24, 0],
       dailyUses: [3, 5, 8, 9, 6, 10, 0],
     },
     {
       id: 3,
       name: 'RWA 体验券',
-      nameEn: 'RWA Pass',
+      nameI18n: l('RWA Pass', 'RWA 体験パス', 'تصريح RWA', 'Vé RWA'),
       partner: 'RWA Markets',
       sponsor: 'Injective RWA',
-      sponsorEn: 'Injective RWA',
+      sponsorI18n: l('Injective RWA', 'Injective RWA', 'Injective RWA', 'Injective RWA'),
       description: '一键体验 RWA 交易，Gas 与手续费都有补贴。',
-      descriptionEn: 'Try an RWA trade in one click — gas and fees both subsidised.',
+      descriptionI18n: l(
+        'Try an RWA trade in one click — gas and fees both subsidised.',
+        'ワンクリックで RWA 取引を体験。Gas と手数料の両方を補助。',
+        'جرّب تداول RWA بنقرة واحدة — الغاز والرسوم مدعومان معًا.',
+        'Trải nghiệm giao dịch RWA chỉ một cú nhấp — gas và phí đều được trợ cấp.',
+      ),
       freeGasUses: 1,
       rebateBps: 1500,
       expiry: now + 3 * DAY,
@@ -107,12 +132,20 @@ function buildCampaigns(now: number): Campaign[] {
       active: true,
       theme: 'amber',
       tag: '限时 3 天',
-      tagEn: '3 days only',
+      tagI18n: l('3 days only', '3 日間限定', '3 أيام فقط', 'Chỉ 3 ngày'),
       dailyClaims: [6, 9, 11, 13, 8, 7, 0],
       dailyUses: [2, 3, 4, 5, 3, 2, 0],
     },
   ];
 }
+
+const SBT_PASS = l('1 SBT pass', 'SBT パス 1 枚', 'تصريح SBT واحد', '1 vé SBT');
+const RELAYER_GAS = l(
+  'Relayer paid gas, reimbursed by the campaign budget',
+  'リレイヤーが Gas を立て替え、キャンペーン予算から精算',
+  'دفع الريلاي الغاز وتمت تسويته من ميزانية الحملة',
+  'Relayer trả gas, được hoàn từ ngân sách chiến dịch',
+);
 
 function buildSeedEvents(now: number): LedgerEvent[] {
   const events: LedgerEvent[] = [];
@@ -134,9 +167,14 @@ function buildSeedEvents(now: number): LedgerEvent[] {
     user: '0x3B0e7A51c2F84d19a6E0b3C7D5f8A1e2D912',
     title: 'TradeSettled',
     detail: '在「Helix 首单券」完成一笔 $1,280.00 买入交易',
-    detailEn: 'Bought $1,280.00 on "Helix First Trade"',
+    detailI18n: l(
+      'Bought $1,280.00 on "Helix First Trade"',
+      '「Helix 初回取引パス」で $1,280.00 の買い取引',
+      'شراء بقيمة $1,280.00 على «تصريح Helix للصفقة الأولى»',
+      'Mua $1,280.00 trên «Vé đơn đầu Helix»',
+    ),
     amount: '手续费 $2.56',
-    amountEn: 'Fee $2.56',
+    amountI18n: l('Fee $2.56', '手数料 $2.56', 'الرسوم $2.56', 'Phí $2.56'),
     tone: 'neutral',
   });
   push({
@@ -148,7 +186,12 @@ function buildSeedEvents(now: number): LedgerEvent[] {
     user: '0x3B0e7A51c2F84d19a6E0b3C7D5f8A1e2D912',
     title: 'RebatePaid',
     detail: '手续费返现 30% 已到账',
-    detailEn: '30% fee rebate paid out',
+    detailI18n: l(
+      '30% fee rebate paid out',
+      '手数料還元 30% が入金されました',
+      'تم دفع استرداد رسوم بنسبة 30%',
+      'Đã hoàn 30% phí giao dịch',
+    ),
     amount: '+$0.77',
     tone: 'plus',
   });
@@ -161,7 +204,7 @@ function buildSeedEvents(now: number): LedgerEvent[] {
     user: '0x3B0e7A51c2F84d19a6E0b3C7D5f8A1e2D912',
     title: 'GasSponsored',
     detail: '中继器代付 Gas，由活动预算报销',
-    detailEn: 'Relayer paid gas, reimbursed by the campaign budget',
+    detailI18n: RELAYER_GAS,
     amount: '0.0000104 INJ',
     tone: 'neutral',
   });
@@ -174,9 +217,14 @@ function buildSeedEvents(now: number): LedgerEvent[] {
     user: '0x91c24F7b8E3a5D60c1B9e2A4d7F3c8E64A7f',
     title: 'CouponClaimed',
     detail: '0x91c2…4A7f 领取了「新手体验券」',
-    detailEn: '0x91c2…4A7f claimed "Starter Pass"',
+    detailI18n: l(
+      '0x91c2…4A7f claimed "Starter Pass"',
+      '0x91c2…4A7f が「スターターパス」を受け取りました',
+      'حصل 0x91c2…4A7f على «تصريح البداية»',
+      '0x91c2…4A7f đã nhận «Vé Khởi Đầu»',
+    ),
     amount: '1 张 SBT',
-    amountEn: '1 SBT pass',
+    amountI18n: SBT_PASS,
     tone: 'neutral',
   });
 
@@ -188,9 +236,14 @@ function buildSeedEvents(now: number): LedgerEvent[] {
     user: '0x5C77a1D9e4B2f803c6A0d5E7b9F1c2D3E3A1',
     title: 'CouponClaimed',
     detail: '0x5C77…E3A1 领取了「新手体验券」',
-    detailEn: '0x5C77…E3A1 claimed "Starter Pass"',
+    detailI18n: l(
+      '0x5C77…E3A1 claimed "Starter Pass"',
+      '0x5C77…E3A1 が「スターターパス」を受け取りました',
+      'حصل 0x5C77…E3A1 على «تصريح البداية»',
+      '0x5C77…E3A1 đã nhận «Vé Khởi Đầu»',
+    ),
     amount: '1 张 SBT',
-    amountEn: '1 SBT pass',
+    amountI18n: SBT_PASS,
     tone: 'neutral',
   });
 
@@ -205,9 +258,14 @@ function buildSeedEvents(now: number): LedgerEvent[] {
     user: '0x8D19f3A6c0E7b245d9F1a8C4e6B2d7A3B6F0',
     title: 'TradeSettled',
     detail: '在「新手体验券」完成一笔 $640.00 买入交易',
-    detailEn: 'Bought $640.00 on "Starter Pass"',
+    detailI18n: l(
+      'Bought $640.00 on "Starter Pass"',
+      '「スターターパス」で $640.00 の買い取引',
+      'شراء بقيمة $640.00 على «تصريح البداية»',
+      'Mua $640.00 trên «Vé Khởi Đầu»',
+    ),
     amount: '手续费 $1.28',
-    amountEn: 'Fee $1.28',
+    amountI18n: l('Fee $1.28', '手数料 $1.28', 'الرسوم $1.28', 'Phí $1.28'),
     tone: 'neutral',
   });
   push({
@@ -219,7 +277,12 @@ function buildSeedEvents(now: number): LedgerEvent[] {
     user: '0x8D19f3A6c0E7b245d9F1a8C4e6B2d7A3B6F0',
     title: 'RebatePaid',
     detail: '手续费返现 20% 已到账',
-    detailEn: '20% fee rebate paid out',
+    detailI18n: l(
+      '20% fee rebate paid out',
+      '手数料還元 20% が入金されました',
+      'تم دفع استرداد رسوم بنسبة 20%',
+      'Đã hoàn 20% phí giao dịch',
+    ),
     amount: '+$0.26',
     tone: 'plus',
   });
@@ -232,7 +295,7 @@ function buildSeedEvents(now: number): LedgerEvent[] {
     user: '0x8D19f3A6c0E7b245d9F1a8C4e6B2d7A3B6F0',
     title: 'GasSponsored',
     detail: '中继器代付 Gas，由活动预算报销',
-    detailEn: 'Relayer paid gas, reimbursed by the campaign budget',
+    detailI18n: RELAYER_GAS,
     amount: '0.0000104 INJ',
     tone: 'neutral',
   });
@@ -244,9 +307,19 @@ function buildSeedEvents(now: number): LedgerEvent[] {
     campaignId: 3,
     title: 'CampaignCreated',
     detail: 'Injective RWA 发布了「RWA 体验券」',
-    detailEn: 'Injective RWA launched "RWA Pass"',
+    detailI18n: l(
+      'Injective RWA launched "RWA Pass"',
+      'Injective RWA が「RWA 体験パス」を公開',
+      'أطلقت Injective RWA «تصريح RWA»',
+      'Injective RWA đã phát hành «Vé RWA»',
+    ),
     amount: '200 张 · 返现 15%',
-    amountEn: '200 passes · 15% rebate',
+    amountI18n: l(
+      '200 passes · 15% rebate',
+      '200 枚 · 還元 15%',
+      '200 تصريح · استرداد 15%',
+      '200 vé · hoàn 15%',
+    ),
     tone: 'neutral',
   });
   push({
@@ -256,9 +329,19 @@ function buildSeedEvents(now: number): LedgerEvent[] {
     campaignId: 2,
     title: 'CampaignCreated',
     detail: 'Helix 发布了「Helix 首单券」',
-    detailEn: 'Helix launched "Helix First Trade"',
+    detailI18n: l(
+      'Helix launched "Helix First Trade"',
+      'Helix が「Helix 初回取引パス」を公開',
+      'أطلقت Helix «تصريح Helix للصفقة الأولى»',
+      'Helix đã phát hành «Vé đơn đầu Helix»',
+    ),
     amount: '300 张 · 返现 30%',
-    amountEn: '300 passes · 30% rebate',
+    amountI18n: l(
+      '300 passes · 30% rebate',
+      '300 枚 · 還元 30%',
+      '300 تصريح · استرداد 30%',
+      '300 vé · hoàn 30%',
+    ),
     tone: 'neutral',
   });
   push({
@@ -269,9 +352,14 @@ function buildSeedEvents(now: number): LedgerEvent[] {
     user: '0x2A6f9B1c4D7e0F3a6B9c2D5e8F1a4B7cC4D8',
     title: 'CouponClaimed',
     detail: '0x2A6f…C4D8 领取了「RWA 体验券」',
-    detailEn: '0x2A6f…C4D8 claimed "RWA Pass"',
+    detailI18n: l(
+      '0x2A6f…C4D8 claimed "RWA Pass"',
+      '0x2A6f…C4D8 が「RWA 体験パス」を受け取りました',
+      'حصل 0x2A6f…C4D8 على «تصريح RWA»',
+      '0x2A6f…C4D8 đã nhận «Vé RWA»',
+    ),
     amount: '1 张 SBT',
-    amountEn: '1 SBT pass',
+    amountI18n: SBT_PASS,
     tone: 'neutral',
   });
   push({
@@ -282,9 +370,14 @@ function buildSeedEvents(now: number): LedgerEvent[] {
     user: '0xB4E27C9a1F6d3B8e0A5c2D7f4E9b1C6a19A6',
     title: 'CouponClaimed',
     detail: '0xB4E2…19A6 领取了「Helix 首单券」',
-    detailEn: '0xB4E2…19A6 claimed "Helix First Trade"',
+    detailI18n: l(
+      '0xB4E2…19A6 claimed "Helix First Trade"',
+      '0xB4E2…19A6 が「Helix 初回取引パス」を受け取りました',
+      'حصل 0xB4E2…19A6 على «تصريح Helix للصفقة الأولى»',
+      '0xB4E2…19A6 đã nhận «Vé đơn đầu Helix»',
+    ),
     amount: '1 张 SBT',
-    amountEn: '1 SBT pass',
+    amountI18n: SBT_PASS,
     tone: 'neutral',
   });
 

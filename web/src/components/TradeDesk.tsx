@@ -21,7 +21,7 @@ import type { TradeResult } from '../lib/types';
 import type { SparkPassApi } from '../lib/useSparkPass';
 import { FEE_BPS, FEE_RATE, GAS_PER_USE_INJ, PRICE_SERIES } from '../lib/data';
 import { copyText, fmtNum, fmtUsd, shortHash } from '../lib/format';
-import { loc, useI18n } from '../lib/i18n';
+import { loc, useI18n, type MessageKey } from '../lib/i18n';
 import { useEscape } from '../lib/useEscape';
 import { CouponCard } from './CouponCard';
 
@@ -29,10 +29,7 @@ interface TradeDeskProps {
   api: SparkPassApi;
 }
 
-const PROCESS_STEPS = {
-  zh: ['正在签名 EIP-712 用券意图…', '中继器提交交易，代付 Gas…', '等待区块确认…'],
-  en: ['Signing the EIP-712 pass intent…', 'Relayer submits the trade and pays gas…', 'Waiting for block confirmation…'],
-};
+const PROCESS_STEPS: MessageKey[] = ['trade.step1', 'trade.step2', 'trade.step3'];
 
 function Sparkline({ values }: { values: number[] }) {
   const min = Math.min(...values);
@@ -62,8 +59,7 @@ function Sparkline({ values }: { values: number[] }) {
 
 export function TradeDesk({ api }: TradeDeskProps) {
   const { state } = api;
-  const { lang } = useI18n();
-  const en = lang === 'en';
+  const { lang, t } = useI18n();
   const [side, setSide] = useState<'buy' | 'sell'>('buy');
   const [amountStr, setAmountStr] = useState('500');
   const [processingStep, setProcessingStep] = useState<number | null>(null);
@@ -117,19 +113,19 @@ export function TradeDesk({ api }: TradeDeskProps) {
   const mockQty = safeAmount / state.price;
 
   const disabledReason = !campaign || !coupon
-    ? en ? 'Claim a pass first' : '先领一张体验券'
+    ? t('trade.disabledClaim')
     : !campaign.active
-      ? en ? 'Campaign paused — redemptions are off' : '活动已暂停，暂时不能核销'
+      ? t('trade.disabledPaused')
       : expired
-        ? en ? 'This pass has expired' : '这张券已过期'
+        ? t('trade.disabledExpired')
         : exhausted
-          ? en ? 'No free-gas uses left on this pass' : '这张券的免 Gas 次数用完了'
+          ? t('trade.disabledExhausted')
           : campaign.gasBudget <= campaign.gasSpent
-            ? en ? 'The campaign gas pool is empty' : '活动 Gas 预算已用完'
+            ? t('trade.disabledGasPool')
             : !amountValid
-              ? en ? 'Trade size must be between $10 and $100,000' : '单笔金额需在 $10 – $100,000 之间'
+              ? t('trade.disabledAmount')
               : !sellEnough
-                ? en ? 'Not enough demo INJ holdings' : '演示 INJ 持仓不足'
+                ? t('trade.disabledInj')
                 : '';
 
   const handleConfirm = () => {
@@ -144,13 +140,11 @@ export function TradeDesk({ api }: TradeDeskProps) {
         setResult(res.result);
         api.pushToast({
           tone: 'success',
-          title: en ? 'Pass redeemed' : '用券成功',
-          message: en
-            ? `Rebate +${fmtUsd(res.result.rebate)} credited · gas sponsored`
-            : `返现 +${fmtUsd(res.result.rebate)} 已到账 · 本次免 Gas`,
+          title: t('trade.toastOk'),
+          message: t('trade.toastOkMsg', { usd: fmtUsd(res.result.rebate) }),
         });
       } else {
-        api.pushToast({ tone: 'warn', title: en ? 'Trade failed' : '交易未完成', message: res.error });
+        api.pushToast({ tone: 'warn', title: t('trade.toastFail'), message: res.error });
       }
     }, 1680);
   };
@@ -159,8 +153,8 @@ export function TradeDesk({ api }: TradeDeskProps) {
     const ok = await copyText(text);
     api.pushToast({
       tone: ok ? 'success' : 'warn',
-      title: ok ? (en ? 'Copied' : '已复制') : en ? 'Copy failed' : '复制失败',
-      message: ok ? text : en ? 'Please copy manually' : '请手动复制',
+      title: ok ? t('trade.copied') : t('trade.copyFailed'),
+      message: ok ? text : t('trade.copyManual'),
     });
   };
 
@@ -170,27 +164,19 @@ export function TradeDesk({ api }: TradeDeskProps) {
         <div className="page-head">
           <div>
             <span className="kicker">TRY IT OUT</span>
-            <h1 className="page-title">{en ? 'Trading Desk' : '体验交易台'}</h1>
-            <p className="page-sub">
-              {en
-                ? 'Use a pass for a simulated trade: gas is covered by the campaign budget, and fees are rebated by the pass.'
-                : '用券完成一笔模拟交易：Gas 由活动预算代付，手续费按券返现。'}
-            </p>
+            <h1 className="page-title">{t('trade.title')}</h1>
+            <p className="page-sub">{t('trade.sub')}</p>
           </div>
         </div>
         <div className="empty-state">
           <span className="empty-state__icon">
             <Ticket size={26} />
           </span>
-          <h2>{en ? "You don't have a pass yet" : '你还没有体验券'}</h2>
-          <p>
-            {en
-              ? 'Claim one in the Claim Center, then come back to make your first trade with it. Claiming is free — no INJ needed.'
-              : '先去领券中心领一张，再回来用券完成第一笔交易。领券免费，不需要持有 INJ。'}
-          </p>
+          <h2>{t('trade.emptyTitle')}</h2>
+          <p>{t('trade.emptyText')}</p>
           <button className="btn btn-primary" onClick={() => api.setView('claim')}>
             <Ticket size={16} />
-            {en ? 'Go to Claim Center' : '去领券中心'}
+            {t('trade.goClaim')}
             <ArrowRight size={15} />
           </button>
         </div>
@@ -198,29 +184,27 @@ export function TradeDesk({ api }: TradeDeskProps) {
     );
   }
 
+  const resultName = result ? loc(lang, result.campaignName, result.campaignNameI18n) : '';
+
   return (
     <div className="page">
       <div className="page-head">
         <div>
           <span className="kicker">TRY IT OUT</span>
-          <h1 className="page-title">{en ? 'Trading Desk' : '体验交易台'}</h1>
-          <p className="page-sub">
-            {en
-              ? 'Use a pass for a simulated trade: gas is covered by the campaign budget, and fees are rebated by the pass.'
-              : '用券完成一笔模拟交易：Gas 由活动预算代付，手续费按券返现。'}
-          </p>
+          <h1 className="page-title">{t('trade.title')}</h1>
+          <p className="page-sub">{t('trade.sub')}</p>
         </div>
         <div className="desk-balance">
           <div>
-            <em>{en ? 'USDC balance' : 'USDC 余额'}</em>
+            <em>{t('trade.usdcBalance')}</em>
             <b>{fmtUsd(state.user.usdc)}</b>
           </div>
           <div>
-            <em>{en ? 'Demo INJ holdings' : '演示 INJ 持仓'}</em>
+            <em>{t('trade.injHoldings')}</em>
             <b>{fmtNum(state.user.mockInj, 4)}</b>
           </div>
           <div>
-            <em>{en ? 'Total rebates' : '累计返现'}</em>
+            <em>{t('trade.totalRebates')}</em>
             <b className="text-amber">{fmtUsd(state.user.totalRebate)}</b>
           </div>
         </div>
@@ -237,7 +221,7 @@ export function TradeDesk({ api }: TradeDeskProps) {
                 </span>
                 <div>
                   <strong>INJ / USDC</strong>
-                  <span>{en ? 'Simulated market · demo price' : '模拟盘 · 演示价格'}</span>
+                  <span>{t('trade.marketSub')}</span>
                 </div>
               </div>
               <div className="market-price">
@@ -249,14 +233,14 @@ export function TradeDesk({ api }: TradeDeskProps) {
               </div>
             </div>
 
-            <div className="side-toggle" role="tablist" aria-label={en ? 'Trade side' : '买卖方向'}>
+            <div className="side-toggle" role="tablist" aria-label={t('trade.sideAria')}>
               <button
                 className={side === 'buy' ? 'is-active is-buy' : ''}
                 onClick={() => setSide('buy')}
                 role="tab"
                 aria-selected={side === 'buy'}
               >
-                {en ? 'Buy INJ' : '买入 INJ'}
+                {t('trade.buy')}
               </button>
               <button
                 className={side === 'sell' ? 'is-active is-sell' : ''}
@@ -264,12 +248,12 @@ export function TradeDesk({ api }: TradeDeskProps) {
                 role="tab"
                 aria-selected={side === 'sell'}
               >
-                {en ? 'Sell INJ' : '卖出 INJ'}
+                {t('trade.sell')}
               </button>
             </div>
 
             <div className="amount-field">
-              <label htmlFor="trade-amount">{en ? 'Trade amount' : '交易金额'}</label>
+              <label htmlFor="trade-amount">{t('trade.amount')}</label>
               <div className="amount-input">
                 <span>$</span>
                 <input
@@ -288,16 +272,15 @@ export function TradeDesk({ api }: TradeDeskProps) {
                   </button>
                 ))}
                 <span className="amount-hint">
-                  {side === 'buy' ? (en ? 'You receive' : '预计得到') : en ? 'You sell' : '预计卖出'}{' '}
-                  <b>{fmtNum(mockQty, 4)}</b> INJ
+                  {side === 'buy' ? t('trade.receive') : t('trade.sellQty')} <b>{fmtNum(mockQty, 4)}</b> INJ
                 </span>
               </div>
             </div>
 
             <div className="coupon-picker">
               <div className="coupon-picker__head">
-                <span>{en ? 'Use a pass' : '使用体验券'}</span>
-                <em>{en ? 'Each redemption uses 1 free gas + pays a fee rebate' : '每次核销 1 次免 Gas + 手续费返现'}</em>
+                <span>{t('trade.usePass')}</span>
+                <em>{t('trade.passHint')}</em>
               </div>
               <div className="coupon-options">
                 {claimed.map(({ coupon: cp, campaign: c }) => {
@@ -312,19 +295,13 @@ export function TradeDesk({ api }: TradeDeskProps) {
                     >
                       <span className={`coupon-option__dot dot--${c.theme}`} />
                       <span className="coupon-option__name">
-                        <b>{loc(lang, c.name, c.nameEn)}</b>
+                        <b>{loc(lang, c.name, c.nameI18n)}</b>
                         <em>
                           {usable
-                            ? en
-                              ? `${left} free gas left · ${c.rebateBps / 100}% rebate`
-                              : `剩 ${left} 次免 Gas · 返现 ${c.rebateBps / 100}%`
+                            ? t('trade.optionUsable', { n: left, r: c.rebateBps / 100 })
                             : left === 0
-                              ? en
-                                ? 'No uses left'
-                                : '次数已用完'
-                              : en
-                                ? 'Unavailable'
-                                : '暂不可用'}
+                              ? t('trade.noUses')
+                              : t('trade.unavailable')}
                         </em>
                       </span>
                       <span className="coupon-option__radio">{active && <Check size={13} />}</span>
@@ -336,23 +313,23 @@ export function TradeDesk({ api }: TradeDeskProps) {
 
             <div className="breakdown">
               <div className="bd-row">
-                <span>{en ? 'Trade amount' : '交易金额'}</span>
+                <span>{t('trade.tradeAmount')}</span>
                 <b>{fmtUsd(safeAmount)}</b>
               </div>
               <div className="bd-row">
                 <span>
-                  {en ? 'Trading fee' : '交易手续费'} <em>({FEE_BPS / 100}%)</em>
+                  {t('trade.tradingFee')} <em>({FEE_BPS / 100}%)</em>
                 </span>
                 <b className="text-red">−{fmtUsd(fee)}</b>
               </div>
               <div className="bd-row">
                 <span>
-                  {en ? 'Gas fee' : 'Gas 费'} <em>(≈{GAS_PER_USE_INJ.toFixed(7)} INJ)</em>
+                  {t('trade.gasFee')} <em>(≈{GAS_PER_USE_INJ.toFixed(7)} INJ)</em>
                 </span>
                 {canUse ? (
                   <b className="bd-gas">
                     <s>{fmtUsd(gasUsd, 4)}</s>
-                    <i>{en ? 'covered by pass' : '券抵扣'}</i>
+                    <i>{t('trade.coveredByPass')}</i>
                   </b>
                 ) : (
                   <b className="text-red">−{fmtUsd(gasUsd, 4)}</b>
@@ -360,7 +337,7 @@ export function TradeDesk({ api }: TradeDeskProps) {
               </div>
               <div className="bd-row">
                 <span>
-                  {en ? 'Fee rebate' : '手续费返现'} <em>({campaign ? campaign.rebateBps / 100 : 0}%)</em>
+                  {t('trade.feeRebate')} <em>({campaign ? campaign.rebateBps / 100 : 0}%)</em>
                 </span>
                 <b className={canUse ? 'text-amber' : 'text-muted'}>
                   {canUse ? `+${fmtUsd(rebate)}` : '—'}
@@ -369,13 +346,11 @@ export function TradeDesk({ api }: TradeDeskProps) {
               {rebateCapped && (
                 <div className="bd-note">
                   <Info size={13} />
-                  {en
-                    ? `Rebate hit the ${campaign && coupon && capLeft < budgetLeft ? 'per-user cap' : 'campaign budget cap'}; the excess is not rebated.`
-                    : `返现已触达${campaign && coupon && capLeft < budgetLeft ? '单人上限' : '活动预算上限'}，超出部分不再返现`}
+                  {campaign && coupon && capLeft < budgetLeft ? t('trade.capNoteUser') : t('trade.capNoteCampaign')}
                 </div>
               )}
               <div className="bd-total">
-                <span>{side === 'buy' ? (en ? 'Total paid' : '实付') : en ? 'You receive' : '到手'}</span>
+                <span>{side === 'buy' ? t('trade.totalPaid') : t('trade.youReceive')}</span>
                 <b>{fmtUsd(usdcTotal)}</b>
               </div>
             </div>
@@ -383,28 +358,17 @@ export function TradeDesk({ api }: TradeDeskProps) {
             <button className="btn btn-primary btn-block btn-lg" disabled={!canSubmit} onClick={handleConfirm}>
               {processingStep !== null ? <Loader2 size={17} className="spin" /> : <Sparkles size={17} />}
               {processingStep !== null
-                ? en
-                  ? 'Confirming…'
-                  : '正在上链…'
+                ? t('trade.confirming')
                 : !canUse
-                  ? en
-                    ? 'Pass unavailable'
-                    : '当前券不可用'
+                  ? t('trade.passUnavailable')
                   : side === 'buy'
-                    ? en
-                      ? 'Confirm buy · gas-free'
-                      : '确认买入 · 用券免 Gas'
-                    : en
-                      ? 'Confirm sell · gas-free'
-                      : '确认卖出 · 用券免 Gas'}
+                    ? t('trade.confirmBuy')
+                    : t('trade.confirmSell')}
             </button>
             {disabledReason && <p className="form-hint form-hint--warn">{disabledReason}</p>}
             {!disabledReason && (
               <p className="form-hint">
-                <Info size={13} />{' '}
-                {en
-                  ? '0.20% is the flat demo market fee; rebates come from the campaign budget, not protocol fees.'
-                  : '0.20% 为演示市场统一费率；返现来自活动预算，不从协议费里出。'}
+                <Info size={13} /> {t('trade.feeHint')}
               </p>
             )}
           </div>
@@ -415,25 +379,27 @@ export function TradeDesk({ api }: TradeDeskProps) {
           {campaign && coupon && (
             <div className="panel preview-panel">
               <div className="panel-head">
-                <span className="panel-kicker">{en ? 'SELECTED PASS' : '本次用券'}</span>
+                <span className="panel-kicker">{t('trade.selectedPass')}</span>
                 <span className={`status-pill ${canUse ? 'is-ok' : 'is-warn'}`}>
-                  {canUse ? (en ? 'Active' : '可用') : en ? 'Unavailable' : '不可用'}
+                  {canUse ? t('trade.active') : t('trade.inactive')}
                 </span>
               </div>
               <CouponCard campaign={campaign} coupon={coupon} mode="compact" />
               <div className="preview-stats">
                 <div>
-                  <span>{en ? 'Free gas' : '本次免 Gas'}</span>
-                  <b className={canUse ? 'text-cyan' : ''}>{canUse ? (en ? '1 use' : '1 次') : '—'}</b>
+                  <span>{t('trade.freeGas')}</span>
+                  <b className={canUse ? 'text-cyan' : ''}>{canUse ? t('trade.oneUse') : '—'}</b>
                 </div>
                 <div>
-                  <span>{en ? 'Rebate' : '本次返现'}</span>
+                  <span>{t('trade.rebate')}</span>
                   <b className={canUse ? 'text-amber' : ''}>{canUse ? `+${fmtUsd(rebate)}` : '—'}</b>
                 </div>
                 <div>
-                  <span>{en ? 'Uses left' : '券剩余'}</span>
+                  <span>{t('trade.usesLeft')}</span>
                   <b>
-                    {Math.max(0, campaign.freeGasUses - coupon.gasUsed - (canUse ? 1 : 0))} {en ? 'uses' : '次'}
+                    {t('trade.usesCount', {
+                      n: Math.max(0, campaign.freeGasUses - coupon.gasUsed - (canUse ? 1 : 0)),
+                    })}
                   </b>
                 </div>
               </div>
@@ -442,7 +408,7 @@ export function TradeDesk({ api }: TradeDeskProps) {
 
           <div className="panel flow-panel">
             <div className="panel-head">
-              <span className="panel-kicker">{en ? 'ON-CHAIN SETTLEMENT' : '链上结算流程'}</span>
+              <span className="panel-kicker">{t('trade.flowKicker')}</span>
             </div>
             <ol className="flow-list">
               <li>
@@ -450,12 +416,8 @@ export function TradeDesk({ api }: TradeDeskProps) {
                   <PenLine size={15} />
                 </span>
                 <div>
-                  <b>{en ? 'User signs one pass intent' : '用户签一张用券意图'}</b>
-                  <em>
-                    {en
-                      ? 'EIP-712 signature locks the amount, fee and max gas reimbursement'
-                      : 'EIP-712 签名，锁定金额、手续费与 Gas 报销上限'}
-                  </em>
+                  <b>{t('trade.flow1t')}</b>
+                  <em>{t('trade.flow1d')}</em>
                 </div>
               </li>
               <li>
@@ -463,12 +425,8 @@ export function TradeDesk({ api }: TradeDeskProps) {
                   <Send size={15} />
                 </span>
                 <div>
-                  <b>{en ? 'Relayer submits the trade' : '中继器提交交易'}</b>
-                  <em>
-                    {en
-                      ? 'Pays gas upfront and is reimbursed for actual usage from the campaign gas pool'
-                      : '代付 Gas，从活动 Gas 池按实际用量报销'}
-                  </em>
+                  <b>{t('trade.flow2t')}</b>
+                  <em>{t('trade.flow2d')}</em>
                 </div>
               </li>
               <li>
@@ -476,12 +434,8 @@ export function TradeDesk({ api }: TradeDeskProps) {
                   <Coins size={15} />
                 </span>
                 <div>
-                  <b>{en ? 'Contract redeems and rebates' : '合约核销并返现'}</b>
-                  <em>
-                    {en
-                      ? 'Burns 1 free-gas use and sends USDC proportional to the fee'
-                      : '扣 1 次免 Gas，按手续费比例把 USDC 打给你'}
-                  </em>
+                  <b>{t('trade.flow3t')}</b>
+                  <em>{t('trade.flow3d')}</em>
                 </div>
               </li>
             </ol>
@@ -489,26 +443,24 @@ export function TradeDesk({ api }: TradeDeskProps) {
 
           <div className="panel wallet-mini">
             <div className="panel-head">
-              <span className="panel-kicker">{en ? 'MY ASSETS' : '我的资产'}</span>
+              <span className="panel-kicker">{t('trade.myAssets')}</span>
               <Wallet size={15} />
             </div>
             <div className="wallet-mini__row">
-              <span>{en ? 'USDC balance' : 'USDC 余额'}</span>
+              <span>{t('trade.usdcBalance')}</span>
               <b>{fmtUsd(state.user.usdc)}</b>
             </div>
             <div className="wallet-mini__row">
-              <span>{en ? 'Demo INJ holdings' : '演示 INJ 持仓'}</span>
+              <span>{t('trade.injHoldings')}</span>
               <b>{fmtNum(state.user.mockInj, 4)} INJ</b>
             </div>
             <div className="wallet-mini__row">
-              <span>{en ? 'Total rebates' : '累计返现'}</span>
+              <span>{t('trade.totalRebates')}</span>
               <b className="text-amber">{fmtUsd(state.user.totalRebate)}</b>
             </div>
             <div className="wallet-mini__row">
-              <span>{en ? 'Free gas uses' : '已免 Gas 次数'}</span>
-              <b className="text-cyan">
-                {state.user.totalGasSaved} {en ? 'uses' : '次'}
-              </b>
+              <span>{t('trade.freeGasUses')}</span>
+              <b className="text-cyan">{t('trade.usesCount', { n: state.user.totalGasSaved })}</b>
             </div>
           </div>
         </aside>
@@ -532,19 +484,17 @@ export function TradeDesk({ api }: TradeDeskProps) {
               <div className="process-orb">
                 <Loader2 size={28} className="spin" />
               </div>
-              <h3>{en ? 'Redeeming your pass' : '正在用券结算'}</h3>
-              <p className="modal-sub">
-                {en ? "Don't close this page — the trade is being confirmed on-chain." : '不要关闭页面，交易正在上链。'}
-              </p>
+              <h3>{t('trade.processingTitle')}</h3>
+              <p className="modal-sub">{t('trade.processingSub')}</p>
               <ul className="process-steps">
-                {PROCESS_STEPS[lang].map((label, i) => {
+                {PROCESS_STEPS.map((key, i) => {
                   const stateClass = i < processingStep ? 'is-done' : i === processingStep ? 'is-active' : '';
                   return (
-                    <li key={label} className={stateClass}>
+                    <li key={key} className={stateClass}>
                       <span className="process-step__dot">
                         {i < processingStep ? <Check size={13} /> : i === processingStep ? <Loader2 size={13} className="spin" /> : i + 1}
                       </span>
-                      {label}
+                      {t(key)}
                     </li>
                   );
                 })}
@@ -569,7 +519,7 @@ export function TradeDesk({ api }: TradeDeskProps) {
               transition={{ type: 'spring', stiffness: 320, damping: 28 }}
               onClick={(e) => e.stopPropagation()}
             >
-              <button className="modal-close" onClick={() => setResult(null)} aria-label={en ? 'Close' : '关闭'}>
+              <button className="modal-close" onClick={() => setResult(null)} aria-label={t('trade.close')}>
                 <X size={16} />
               </button>
               <div className="success-burst" aria-hidden="true">
@@ -583,71 +533,62 @@ export function TradeDesk({ api }: TradeDeskProps) {
                   <Check size={30} strokeWidth={3} />
                 </span>
               </div>
-              <h3>{en ? 'Pass redeemed' : '用券成功'}</h3>
+              <h3>{t('trade.successTitle')}</h3>
               <p className="modal-sub">
-                {en
-                  ? `Completed a ${fmtUsd(result.amount)} ${result.side === 'buy' ? 'buy' : 'sell'} trade on "${loc(lang, result.campaignName, result.campaignNameEn)}"`
-                  : `在「${result.campaignName}」完成一笔 ${fmtUsd(result.amount)} ${result.side === 'buy' ? '买入' : '卖出'}交易`}
+                {t(result.side === 'buy' ? 'trade.successSubBuy' : 'trade.successSubSell', {
+                  name: resultName,
+                  amount: fmtUsd(result.amount),
+                })}
               </p>
 
               <div className="result-grid">
                 <div className="result-cell result-cell--amber">
-                  <em>{en ? 'Fee rebate' : '手续费返现'}</em>
+                  <em>{t('trade.resultRebate')}</em>
                   <b>+{fmtUsd(result.rebate)}</b>
-                  <span>{en ? 'Credited in USDC' : '已到账 USDC'}</span>
+                  <span>{t('trade.creditedUsdc')}</span>
                 </div>
                 <div className="result-cell result-cell--cyan">
-                  <em>{en ? 'Gas sponsored' : 'Gas 已代付'}</em>
+                  <em>{t('trade.resultGas')}</em>
                   <b>{result.gasCostInj.toFixed(7)} INJ</b>
-                  <span>
-                    ≈ {fmtUsd(result.gasCostUsd, 4)} · {en ? 'reimbursed from campaign budget' : '活动预算报销'}
-                  </span>
+                  <span>{t('trade.resultGasSub', { usd: fmtUsd(result.gasCostUsd, 4) })}</span>
                 </div>
                 <div className="result-cell">
-                  <em>{result.side === 'buy' ? (en ? 'Total paid' : '实付') : en ? 'You receive' : '到手'}</em>
+                  <em>{result.side === 'buy' ? t('trade.totalPaid') : t('trade.youReceive')}</em>
                   <b>{fmtUsd(Math.abs(result.usdcDelta))}</b>
-                  <span>
-                    {result.side === 'buy' ? (en ? 'USDC debited' : 'USDC 已扣款') : en ? 'USDC credited' : 'USDC 已入账'}
-                  </span>
+                  <span>{result.side === 'buy' ? t('trade.usdcDebited') : t('trade.usdcCredited')}</span>
                 </div>
                 <div className="result-cell">
-                  <em>{en ? 'Free gas left' : '券剩余免 Gas'}</em>
-                  <b>
-                    {result.remainingUses} {en ? 'uses' : '次'}
-                  </b>
+                  <em>{t('trade.resultRemaining')}</em>
+                  <b>{t('trade.resultRemainingCount', { n: result.remainingUses })}</b>
                   <span>
                     {result.exhausted
-                      ? en
-                        ? 'This pass is used up'
-                        : '这张券已用完'
-                      : en
-                        ? `${result.gasUsed} of ${result.freeGasUses} uses redeemed`
-                        : `已核销 ${result.gasUsed} / ${result.freeGasUses} 次`}
+                      ? t('trade.passUsedUp')
+                      : t('trade.redeemedCount', { used: result.gasUsed, total: result.freeGasUses })}
                   </span>
                 </div>
               </div>
 
               <div className="tx-row">
                 <div>
-                  <em>{en ? 'Tx hash' : '交易哈希'}</em>
+                  <em>{t('trade.txHash')}</em>
                   <b>{shortHash(result.txHash)}</b>
                 </div>
                 <button
                   className="icon-btn"
                   onClick={() => handleCopy(result.txHash)}
-                  aria-label={en ? 'Copy transaction hash' : '复制交易哈希'}
+                  aria-label={t('trade.copyHash')}
                 >
                   <Copy size={14} />
                 </button>
                 <span className="tx-row__block">
-                  {en ? 'Block' : '区块'} #{result.block.toLocaleString('en-US')}
+                  {t('trade.block')} #{result.block.toLocaleString('en-US')}
                 </span>
               </div>
 
               <div className="modal-actions">
                 <button className="btn btn-ghost" onClick={() => setResult(null)}>
                   <ArrowDownUp size={15} />
-                  {en ? 'Trade again' : '再来一笔'}
+                  {t('trade.tradeAgain')}
                 </button>
                 <button
                   className="btn btn-primary"
@@ -656,7 +597,7 @@ export function TradeDesk({ api }: TradeDeskProps) {
                     api.setView('sponsor');
                   }}
                 >
-                  {en ? 'Sponsor console' : '看活动后台'}
+                  {t('trade.sponsorConsole')}
                   <ArrowRight size={15} />
                 </button>
               </div>
