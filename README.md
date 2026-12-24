@@ -10,19 +10,19 @@
 
 🔗 **Live demo (no install): https://iamsubc.github.io/injective-sparkpass/**
 
-SparkPass turns gas sponsorship and trading-fee rebates into a single on-chain pass: new users try Injective dApps at zero cost, and projects pay only when a pass is actually redeemed.
+SparkPass is an on-chain coupon platform on Injective: projects issue coupons with configurable perks (fee discounts or rebates as the main benefit, plus optional gas support) backed by a prepaid budget. Users claim and redeem coupons in partner dApps, and sponsors pay only when a coupon is actually redeemed.
 
-![SparkPass home](docs/screenshots/01-home-en.png)
+![SparkPass home](docs/screenshots/01-home-en.png?v=3)
 
 ## Why this exists
 
-After digging into Injective's fee structure, three conclusions stood out:
+First, two costs people often mix up are **not the same thing**: **gas** is the chain network fee paid to validators (tiny on Injective: `0.16 gwei` on both mainnet and testnet, about `0.0000104 INJ` ≈ `$0.0002` per ERC-20 interaction); **platform trading fees** are service fees charged by the app/protocol (Injective Exchange minimum `0.1%` maker / `0.2%` taker, of which 40% goes to the fee recipient).
 
-1. **Gas is too cheap to "save"**: mainnet and testnet both quote a gas price of `0.16 gwei`; an ERC-20 interaction costs about `0.0000104 INJ` (≈ `$0.0002`). The point of a gas pass is *"a new user can try without buying INJ first"*, not saving money.
-2. **The real value is in the fee rebate**: the Exchange protocol's minimum fee is `0.1%` maker / `0.2%` taker, of which **40% goes to the fee recipient** (set by the relayer/dApp) and 60% goes to buyback & burn. On a $500 trade the fee is $1.00; a 20% rebate is $0.20 — hundreds of times the gas cost.
-3. **"Experience passes" are a gap in the Injective ecosystem**: Helix has fee tiers based on 28-day staked INJ and volume, dApps get the 40% fee-recipient share, but nobody offers new users a redeemable, pay-per-outcome pass. A broad search turned up no direct competitor.
+1. **The core is coupons, not subsidies**: projects need a pay-per-result way to acquire users — issue coupons like a business does, let people claim and redeem them, and settle only on real use, instead of giving money away in one-off airdrops.
+2. **Fee perks are the main benefit; gas support is a bonus**: what users actually feel is trading-fee discounts/rebates (on a $500 trade the $1.00 fee rebated 20% = $0.20, thousands of times the network gas cost). The optional gas subsidy inside a coupon is tiny (≈ $0.0002 per use); its only job is letting a brand-new wallet try Injective without buying INJ first.
+3. **Redeemable coupons are a gap in the ecosystem**: Helix has fee tiers and dApps get the 40% fee-recipient share, but there is no redeemable, pay-per-use coupon product aimed at onboarding new users.
 
-So SparkPass is not a generic "on-chain coupon" — it is **a pay-for-performance acquisition pass for Injective dApps**, an alternative to airdrops.
+So SparkPass is **coupon issuance and redemption infrastructure for Injective dApps** — an airdrop alternative that pays for outcomes.
 
 ## How it works
 
@@ -30,9 +30,9 @@ So SparkPass is not a generic "on-chain coupon" — it is **a pay-for-performanc
 
 | Role | What they get |
 |---|---|
-| User | Claims a non-transferable SBT pass → trades on partner dApps with gas covered + a fee rebate; no need to buy INJ upfront |
-| Project | Creates a campaign, deposits a gas pool + a rebate pool; budget is consumed one redemption at a time; dashboard shows claims / redemptions / budgets |
-| Injective | The 40% fee-recipient share becomes acquisition budget, gas subsidies stay inside the ecosystem; every redemption is verifiable on-chain |
+| User | Claims a non-transferable coupon (SBT) → enjoys its perks on partner dApps (fee discounts/rebates first, bonus gas support) without buying INJ upfront |
+| Project | Issues coupons like a promotion: set the perks, deposit budget, spend only per actual redemption; dashboard shows claims / redemptions / budgets |
+| Injective | The 40% fee-recipient share can fund coupon budgets that stay in the ecosystem; every claim and redemption is verifiable on-chain |
 
 A $500 demo trade (0.20% fee rate, 20% rebate):
 
@@ -50,8 +50,8 @@ Net paid              $500.80
 
 Zero config, pure frontend, simulated ledger, rules identical to the contract. Five pages:
 
-- **Home**: the story, why not an airdrop, why Injective
-- **Claim Center**: three passes with different perks; claimed passes go into your pass wallet
+- **Home**: the coupon model, why coupons instead of airdrops, why Injective
+- **Claim Center**: three coupons with different perks; claimed coupons go into your coupon wallet
 - **Trade Desk**: INJ/USDC simulated market, trade with a pass, live breakdown of gas coverage and fee rebate
 - **Sponsor Dashboard**: project-side view — budget progress, 7-day claims / redemptions, pause / top up / create campaign
 - **Ledger**: stream of claim, redemption, rebate and gas-reimbursement events, filterable by type
@@ -149,7 +149,7 @@ forge script script/Deploy.s.sol \
 
 ## Risks and boundaries (honest version)
 
-- **The gas pass has a tiny face value**: don't pitch it as "saving money"; the value is *"try it without buying INJ first"*.
+- **Gas subsidy is only a bonus**: the included gas benefit is tiny (≈ $0.0002 per use) — don't pitch the product as gas savings; the coupon's value is its fee perks and lower onboarding friction.
 - **Anti-abuse for rebates**: the contract already enforces SBT, one pass per address, authorized relayers, EIP-712 caps and dual caps; production still needs sybil resistance and genuine-trade verification (partner dApp events / net fees / holding time).
 - **Depends on partners**: rebates rely on partner dApp order flow and fee-recipient settings; the trades in `web/` are simulated.
 - **No native feegrant / CypherOS privacy**: researched but out of scope for this demo (CypherOS is testnet-only, shielded transfers for INJ/USDC only, docs incomplete).
@@ -182,19 +182,19 @@ License: [MIT](LICENSE)
 
 🔗 **在线演示（免安装）：https://iamsubc.github.io/injective-sparkpass/**
 
-SparkPass 把 Gas 补贴和手续费返现做成一张链上券：新用户零成本体验 Injective dApp，项目方按核销付费。
+SparkPass 是一个链上优惠券平台：项目方像发优惠券一样发行链上券（SBT），自定义券内权益——以手续费折扣/返现为主，附赠 Gas 补贴等——并预存预算。用户领券后在合作应用核销享受优惠，只有真实核销才扣预算，券发不出去就不花钱。
 
-![SparkPass 首页](docs/screenshots/01-home-zh.png)
+![SparkPass 首页](docs/screenshots/01-home-zh.png?v=3)
 
 ## 为什么做这个
 
-调研 Injective 费用结构后，有三个判断：
+先分清两个容易混的概念：**Gas** 是链上网络费（付给验证节点，极便宜：实测主网/测试网都是 `0.16 gwei`，一笔交互约 `0.0000104 INJ` ≈ `$0.0002`）；**平台手续费** 是应用收的交易服务费（Injective Exchange 最低 maker `0.1%` / taker `0.2%`，其中 40% 分给 fee recipient）。两者不是一回事。
 
-1. **Gas 便宜到不值得“省”**：实测主网/测试网 gas price 都是 `0.16 gwei`；一笔 ERC-20 交互约 `0.0000104 INJ`（≈ `$0.0002`）。Gas 券的价值是“新用户不用先买 INJ 就能体验”，不是省钱。
-2. **真正值钱的是手续费返现**：Exchange 协议最低 maker `0.1%` / taker `0.2%`，其中 **40% 固定分给 fee recipient**（由 relayer/dApp 设置），60% 回购销毁。一笔 $500 的交易手续费 $1.00，20% 返现 = $0.20，是 gas 的几百倍。
-3. **“体验券”在 Injective 生态是空位**：Helix 有按质押 + 交易量的 fee tiers，dApp 有 40% fee recipient 返佣，但没有面向新用户的“可核销、按效果付费”的券产品；搜了一圈，没发现直接竞品。
+1. **核心是优惠券，不是补贴**：项目方需要的是一种像电商优惠券那样「按需发、领了用、核销才结算」的获客工具，而不是另一种一次性撒钱的空投。
+2. **优惠权益以手续费为主，Gas 只是添头**：真正让用户有感的是平台手续费折扣/返现——一笔 $500 交易手续费 $1.00，20% 返现是 $0.20，是网络 Gas 的上千倍；附赠的 Gas 补贴价值极小（≈ $0.0002/次），作用只是让新用户钱包里没有 INJ 也能完成第一笔交易。
+3. **「可核销的优惠券」在生态里是空位**：Helix 有费率等级，dApp 有 40% fee recipient 返佣，但没有面向新用户的「可核销、按核销付费」优惠券产品。
 
-所以 SparkPass 不是“链上优惠券”，而是 **Injective dApp 的按效果付费获客券**——空投的替代品。
+所以 SparkPass 是 **Injective dApp 的链上优惠券发行与核销平台**——替代空投的按效果付费获客方式。
 
 ## 它怎么运作
 
@@ -202,9 +202,9 @@ SparkPass 把 Gas 补贴和手续费返现做成一张链上券：新用户零�
 
 | 角色 | 得到什么 |
 |---|---|
-| 用户 | 领一张不可转赠的 SBT 体验券 → 在合作 dApp 交易免 Gas + 手续费返现；不用先买 INJ |
-| 项目方 | 建活动、存 Gas 池 + 返现池；用户用一次核销一次，预算按真实行为消耗；后台看领取 / 核销 / 预算 |
-| Injective | 40% fee recipient 分成变成拉新预算，Gas 补贴留在生态内；每一笔核销上链可查 |
+| 用户 | 领一张不可转赠的优惠券（SBT）→ 在合作 dApp 享受券面优惠（手续费折扣/返现为主，附赠 Gas 补贴），不用先买 INJ |
+| 项目方 | 像发优惠券一样建活动、定权益、存预算；用户核销一张才花一张的钱；后台看领取 / 核销 / 预算 |
+| Injective | 40% fee recipient 分成可变成优惠券预算，回流生态；每一笔领券与核销上链可查 |
 
 一笔 $500 的演示交易（0.20% 费率、返现 20%）：
 
@@ -222,8 +222,8 @@ Gas 费              ≈ 0.0000104 INJ ≈ $0.0002  → 券抵扣（免 1 次）
 
 零配置、纯前端、模拟账本，规则与合约一致。五个页面：
 
-- **首页**：产品故事、为什么不是空投、为什么是 Injective
-- **领券中心**：三张不同权益的体验券，领券后进入券包
+- **首页**：优惠券模式、为什么用券替代空投、为什么是 Injective
+- **领券中心**：三张不同优惠权益的优惠券，领券后进入券包
 - **体验交易**：INJ/USDC 模拟盘，用券交易，实时拆解 Gas 抵扣与手续费返现
 - **活动后台**：项目方视角，预算进度、7 日领取 / 核销、暂停 / 追加预算 / 新建活动
 - **链上账本**：领取、核销、返现、Gas 报销事件流，可按类型筛选
@@ -321,7 +321,7 @@ forge script script/Deploy.s.sol \
 
 ## 风险与边界（诚实版）
 
-- **Gas 券面值很小**：别宣传“省钱”，价值在“不用先买 INJ 就能试”。
+- **Gas 补贴只是添头**：附赠的 Gas 金额极小（≈ $0.0002/次），别拿它宣传「省钱」；券的主要价值在手续费优惠与降低首次体验门槛。
 - **返现防刷**：合约已有 SBT、单地址限领、授权中继器、EIP-712 上限、双重封顶；生产环境还需要反女巫、真实交易核验（合作 dApp 事件 / 净手续费 / 持仓时间）。
 - **依赖合作方**：返现依赖合作 dApp 的订单流与 fee recipient 设置；web 里的交易是模拟盘。
 - **未做原生 feegrant / CypherOS 隐私**：调研过但不在本 demo 实现范围内（CypherOS 目前只有测试网、仅 INJ/USDC 屏蔽转账，文档未齐）。

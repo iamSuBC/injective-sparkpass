@@ -62,15 +62,15 @@
   <text x="62" y="274" fill="#eef3ff" font-size="84" font-weight="700" letter-spacing="-4">不空投，</text>
   <text x="62" y="366" fill="url(#grad)" font-size="84" font-weight="700" letter-spacing="-4">发体验券。</text>
   <text x="64" y="424" fill="#eef3ff" font-size="25" font-weight="600" letter-spacing="-0.4">Don't airdrop. Drop experience passes.</text>
-  <text x="64" y="462" fill="#9aa8c7" font-size="16">Gas sponsorship + trading-fee rebates, wrapped in an on-chain pass.</text>
-  <text x="64" y="486" fill="#9aa8c7" font-size="16">Users try Injective dApps for free. Projects pay only when a pass is used.</text>
+  <text x="64" y="462" fill="#9aa8c7" font-size="16">On-chain coupons for Injective — with custom perks on each pass.</text>
+  <text x="64" y="486" fill="#9aa8c7" font-size="16">Sponsors set the benefits; they only pay when a coupon is redeemed.</text>
 
   <!-- chips -->
   <g transform="translate(64,524)">
     <g>
       <rect width="170" height="40" rx="12" fill="#ffffff" fill-opacity="0.04" stroke="#94b2ff" stroke-opacity="0.2"/>
-      <text x="18" y="25" fill="#eef3ff" font-size="13" font-weight="600">免 Gas 体验</text>
-      <text x="112" y="25" fill="#38e1ff" font-size="12">Gas-free</text>
+      <text x="18" y="25" fill="#eef3ff" font-size="13" font-weight="600">自定义权益</text>
+      <text x="112" y="25" fill="#38e1ff" font-size="12">Custom perks</text>
     </g>
     <g transform="translate(184,0)">
       <rect width="190" height="40" rx="12" fill="#ffffff" fill-opacity="0.04" stroke="#94b2ff" stroke-opacity="0.2"/>

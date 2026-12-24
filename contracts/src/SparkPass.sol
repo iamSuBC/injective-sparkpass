@@ -9,9 +9,9 @@ import { ReentrancyGuard } from "@openzeppelin/contracts/utils/ReentrancyGuard.s
 import { EIP712 } from "@openzeppelin/contracts/utils/cryptography/EIP712.sol";
 import { ECDSA } from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
 
-/// @title SparkPass — Injective 生态体验券
-/// @notice 项目方存入 Gas 预算与返现预算，发行不可转让的链上体验券（SBT）。
-///         用户领券后，在合作 dApp 完成交易：Gas 由活动预算报销给中继器，手续费按券比例返现给用户。
+/// @title SparkPass — Injective 链上优惠券平台
+/// @notice 项目方发行不可转让的链上优惠券（ERC-1155 SBT），自定义券面优惠（以手续费返现为主，附赠 Gas 补贴）。
+///         用户领券并在合作 dApp 交易核销后按券获得 USDC 返现；附赠 Gas 由活动预算报销给中继器。
 ///         每一笔核销都需要用户 EIP-712 签名 + 活动授权中继器提交，防止伪造交易与重放。
 contract SparkPass is ERC1155, Ownable, ReentrancyGuard, EIP712 {
     using SafeERC20 for IERC20;
@@ -274,7 +274,7 @@ contract SparkPass is ERC1155, Ownable, ReentrancyGuard, EIP712 {
     }
 
     // ---------------------------------------------------------------------
-    // Settlement: gas sponsorship + fee rebate
+    // Settlement: coupon redemption (fee rebate + bonus gas subsidy)
     // ---------------------------------------------------------------------
 
     /// @notice Settle a partner-attested trade using a user's coupon.
