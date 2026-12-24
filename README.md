@@ -8,7 +8,7 @@
 
 [![CI](https://github.com/iamSuBC/injective-sparkpass/actions/workflows/ci.yml/badge.svg)](https://github.com/iamSuBC/injective-sparkpass/actions/workflows/ci.yml) [![Live demo](https://img.shields.io/badge/live_demo-iamsubc.github.io%2Finjective--sparkpass-38e1ff)](https://iamsubc.github.io/injective-sparkpass/)
 
-🔗 **Live demo (no install): https://iamsubc.github.io/injective-sparkpass/**
+🔗 **Live demo (no install): https://iamsubc.github.io/injective-sparkpass/** · **Vercel**: https://injective-sparkpass.vercel.app/
 
 SparkPass brings the coupon function on-chain on Injective: projects issue coupons and deposit a budget, users claim a coupon and use it to get a discount on their fees in partner dApps, and the discount is settled from the budget only when the coupon is redeemed. Unredeemed budget stays untouched.
 
@@ -46,7 +46,7 @@ Net paid              $500.80
 
 ## Demo (`web/`)
 
-**Live: <https://iamsubc.github.io/injective-sparkpass/>** (GitHub Pages, redeployed on every push)
+**Live: <https://iamsubc.github.io/injective-sparkpass/>** (hosted on both GitHub Pages and Vercel, redeployed automatically on every push)
 
 Zero config, pure frontend, simulated ledger, rules identical to the contract. Five pages:
 
@@ -139,7 +139,8 @@ forge script script/Deploy.s.sol \
 │   └── src/...                # lib/i18n.tsx + lib/locales/{zh,en,ja,ko,es,pt,ru,tr,fr,vi,id,hi,ar}.ts: 13 languages & RTL
 ├── .github/workflows/
 │   ├── ci.yml                 # forge fmt/test + web build + e2e
-│   └── deploy-pages.yml       # auto-deploy the web demo to GitHub Pages
+│   ├── deploy-pages.yml       # auto-deploy the web demo to GitHub Pages
+│   └── deploy-vercel.yml      # auto-deploy the web demo to Vercel
 ├── docs/
 │   ├── flow.svg, flow-en.svg  # flow diagrams (zh / en); cover.svg = og card
 │   └── screenshots/
@@ -181,7 +182,7 @@ License: [MIT](LICENSE)
 
 [![CI](https://github.com/iamSuBC/injective-sparkpass/actions/workflows/ci.yml/badge.svg)](https://github.com/iamSuBC/injective-sparkpass/actions/workflows/ci.yml) [![Live demo](https://img.shields.io/badge/live_demo-iamsubc.github.io%2Finjective--sparkpass-38e1ff)](https://iamsubc.github.io/injective-sparkpass/)
 
-🔗 **在线演示（免安装）：https://iamsubc.github.io/injective-sparkpass/**
+🔗 **在线演示（免安装）：https://iamsubc.github.io/injective-sparkpass/** · **Vercel 镜像**：https://injective-sparkpass.vercel.app/
 
 SparkPass 把「优惠券功能」搬到了 Injective 链上：项目方发优惠券并预存预算，用户领券后在合作应用用券减免费用，券核销时才从预算里结算这笔优惠；没核销的预算原样留在池子里。
 
@@ -219,7 +220,7 @@ Gas 费              ≈ 0.0000104 INJ ≈ $0.0002  → 券抵扣（免 1 次）
 
 ## 演示（web/）
 
-**在线版：<https://iamsubc.github.io/injective-sparkpass/>**（GitHub Pages，每次 push 自动部署）
+**在线版：<https://iamsubc.github.io/injective-sparkpass/>**（同时部署在 GitHub Pages 与 Vercel，每次 push 自动更新）
 
 零配置、纯前端、模拟账本，规则与合约一致。五个页面：
 
@@ -312,7 +313,8 @@ forge script script/Deploy.s.sol \
 │   └── src/...                # lib/i18n.tsx + lib/locales/{zh,en,ja,ko,es,pt,ru,tr,fr,vi,id,hi,ar}.ts：13 语言与 RTL
 ├── .github/workflows/
 │   ├── ci.yml                 # forge fmt/test + web build + e2e
-│   └── deploy-pages.yml       # 自动部署 web 演示到 GitHub Pages
+│   ├── deploy-pages.yml       # 自动部署 web 演示到 GitHub Pages
+│   └── deploy-vercel.yml      # 自动部署 web 演示到 Vercel
 ├── docs/
 │   ├── flow.svg, flow-en.svg  # 中/英流程图；cover.svg 为分享卡源文件
 │   └── screenshots/

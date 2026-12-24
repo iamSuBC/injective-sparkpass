@@ -3,6 +3,7 @@
 node_modules/
 dist/
 web/.vite/
+.vercel/
 contracts/out/
 contracts/cache/
 contracts/broadcast/
