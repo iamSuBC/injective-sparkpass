@@ -12,8 +12,6 @@
 
 SparkPass turns gas sponsorship and trading-fee rebates into a single on-chain pass: new users try Injective dApps at zero cost, and projects pay only when a pass is actually redeemed.
 
-![SparkPass cover](docs/cover.svg)
-
 ![SparkPass home](docs/screenshots/01-home-en.png)
 
 ## Why this exists
@@ -28,7 +26,7 @@ So SparkPass is not a generic "on-chain coupon" — it is **a pay-for-performanc
 
 ## How it works
 
-![How it works](docs/flow.svg)
+![How it works](docs/flow-en.svg)
 
 | Role | What they get |
 |---|---|
@@ -72,7 +70,7 @@ npm run e2e        # Playwright smoke test: 150 checks (claim / trade / rebate /
 
 Shortcuts at the repo root: `make dev` · `make build` · `make test` · `make fmt` · `make demo` (real local Anvil run).
 
-More screenshots: [Claim Center](docs/screenshots/02-claim.png) · [Trade Desk](docs/screenshots/03-trade.png) · [Trade success](docs/screenshots/04-success.png) · [Sponsor Dashboard](docs/screenshots/05-sponsor.png) · [Ledger](docs/screenshots/06-ledger.png)
+More screenshots: [Claim Center](docs/screenshots/02-claim-en.png) · [Trade Desk](docs/screenshots/03-trade-en.png) · [Trade success](docs/screenshots/04-success-en.png) · [Sponsor Dashboard](docs/screenshots/05-sponsor-en.png) · [Ledger](docs/screenshots/06-ledger-en.png)
 
 > **Demo boundary**: the web app uses a simulated ledger persisted in browser localStorage (survives refresh, one-click reset on the Ledger page) so it opens with zero dependencies. The real on-chain logic lives in `contracts/` — covered by tests and executed for real on a local Anvil chain.
 
@@ -142,7 +140,7 @@ forge script script/Deploy.s.sol \
 │   ├── ci.yml                 # forge fmt/test + web build + e2e
 │   └── deploy-pages.yml       # auto-deploy the web demo to GitHub Pages
 ├── docs/
-│   ├── cover.svg, flow.svg    # bilingual cover & flow diagram
+│   ├── flow.svg, flow-en.svg  # flow diagrams (zh / en); cover.svg = og card
 │   └── screenshots/
 ├── README.md                  # English first, 简体中文 below (same page)
 ├── Makefile                   # dev / build / test / fmt / demo shortcuts
@@ -185,8 +183,6 @@ License: [MIT](LICENSE)
 🔗 **在线演示（免安装）：https://iamsubc.github.io/injective-sparkpass/**
 
 SparkPass 把 Gas 补贴和手续费返现做成一张链上券：新用户零成本体验 Injective dApp，项目方按核销付费。
-
-![SparkPass 封面](docs/cover.svg)
 
 ![SparkPass 首页](docs/screenshots/01-home-zh.png)
 
@@ -316,7 +312,7 @@ forge script script/Deploy.s.sol \
 │   ├── ci.yml                 # forge fmt/test + web build + e2e
 │   └── deploy-pages.yml       # 自动部署 web 演示到 GitHub Pages
 ├── docs/
-│   ├── cover.svg, flow.svg    # 双语封面 / 流程图
+│   ├── flow.svg, flow-en.svg  # 中/英流程图；cover.svg 为分享卡源文件
 │   └── screenshots/
 ├── README.md                  # 英文在前、中文在后（同一页内跳转）
 ├── Makefile                   # dev / build / test / fmt / demo 快捷命令

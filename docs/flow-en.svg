@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" font-family="'Space Grotesk','Noto Sans SC','PingFang SC','Microsoft YaHei',Arial,sans-serif">
+  <defs>
+    <linearGradient id="fbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#080c19"/>
+      <stop offset="1" stop-color="#05070f"/>
+    </linearGradient>
+    <linearGradient id="fgrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4f8cff"/>
+      <stop offset="1" stop-color="#38e1ff"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#78b4ff"/>
+    </marker>
+    <pattern id="fgrid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#94b2ff" stroke-opacity="0.05" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="560" fill="url(#fbg)"/>
+  <rect width="1200" height="560" fill="url(#fgrid)"/>
+  <circle cx="120" cy="40" r="260" fill="#4f8cff" fill-opacity="0.12"/>
+  <circle cx="1080" cy="480" r="260" fill="#38e1ff" fill-opacity="0.08"/>
+
+  <!-- header -->
+  <text x="48" y="58" fill="#38e1ff" font-size="11.5" font-weight="700" letter-spacing="2.4">HOW IT WORKS · LIFECYCLE OF ONE PASS</text>
+  <text x="48" y="98" fill="#eef3ff" font-size="32" font-weight="700" letter-spacing="-1">One pass, one settlement, every step on-chain.</text>
+  <text x="48" y="126" fill="#9aa8c7" font-size="14">Sponsors fund a pool, users claim a pass, settlement happens on-chain.</text>
+
+  <!-- column 1: user (48..266) -->
+  <g transform="translate(48,168)">
+    <rect width="218" height="252" rx="22" fill="#0d1428" stroke="#94b2ff" stroke-opacity="0.18"/>
+    <circle cx="34" cy="36" r="16" fill="url(#fgrad)"/>
+    <text x="34" y="41" fill="#04101f" font-size="14" font-weight="700" text-anchor="middle">1</text>
+    <text x="60" y="34" fill="#eef3ff" font-size="16" font-weight="700">User</text>
+    <text x="60" y="51" fill="#6b7896" font-size="10.5">No INJ needed upfront</text>
+    <text x="20" y="92" fill="#9aa8c7" font-size="12.5">① Claim an SBT pass</text>
+    <text x="20" y="116" fill="#9aa8c7" font-size="12.5">② Place a partner order</text>
+    <text x="20" y="140" fill="#9aa8c7" font-size="12.5">③ Sign EIP-712 intent</text>
+    <rect x="20" y="166" width="178" height="62" rx="12" fill="#ffffff" fill-opacity="0.04" stroke="#38e1ff" stroke-opacity="0.25"/>
+    <text x="30" y="187" fill="#6b7896" font-size="9" font-family="monospace">TradeUse(campaignId,</text>
+    <text x="30" y="202" fill="#6b7896" font-size="9" font-family="monospace">user,notional,feePaid,</text>
+    <text x="30" y="217" fill="#6b7896" font-size="9" font-family="monospace">maxGas,nonce,deadline)</text>
+  </g>
+
+  <!-- arrow 1 (gap 266..342) -->
+  <line x1="272" y1="292" x2="334" y2="292" stroke="#78b4ff" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="304" y="280" fill="#6b7896" font-size="10" text-anchor="middle">signed intent</text>
+
+  <!-- column 2: relayer (342..560) -->
+  <g transform="translate(342,168)">
+    <rect width="218" height="252" rx="22" fill="#0d1428" stroke="#94b2ff" stroke-opacity="0.18"/>
+    <circle cx="34" cy="36" r="16" fill="#1b2545" stroke="#78b4ff" stroke-opacity="0.4"/>
+    <text x="34" y="41" fill="#cfe0ff" font-size="14" font-weight="700" text-anchor="middle">2</text>
+    <text x="60" y="34" fill="#eef3ff" font-size="16" font-weight="700">Relayer</text>
+    <text x="60" y="51" fill="#6b7896" font-size="10.5">Authorized per campaign</text>
+    <text x="20" y="92" fill="#9aa8c7" font-size="12.5">① Verify sig &amp; nonce</text>
+    <text x="20" y="116" fill="#9aa8c7" font-size="12.5">② Pay gas &amp; submit tx</text>
+    <text x="20" y="140" fill="#9aa8c7" font-size="12.5">③ Claim from gas pool</text>
+    <rect x="20" y="166" width="178" height="62" rx="12" fill="#ffffff" fill-opacity="0.04" stroke="#ffb454" stroke-opacity="0.25"/>
+    <text x="30" y="190" fill="#ffb454" font-size="11.5" font-weight="600">GasSponsored</text>
+    <text x="30" y="208" fill="#9aa8c7" font-size="10.5">gasUsed × tx.gasprice</text>
+    <text x="30" y="222" fill="#6b7896" font-size="9">capped: maxGas &amp; pool</text>
+  </g>
+
+  <!-- arrow 2 (gap 560..636) -->
+  <line x1="566" y1="292" x2="628" y2="292" stroke="#78b4ff" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="598" y="280" fill="#6b7896" font-size="10" text-anchor="middle">settle tx</text>
+
+  <!-- column 3: contract (636..864) -->
+  <g transform="translate(636,168)">
+    <rect width="228" height="252" rx="22" fill="#101a36" stroke="#38e1ff" stroke-opacity="0.4"/>
+    <circle cx="34" cy="36" r="16" fill="url(#fgrad)"/>
+    <text x="34" y="41" fill="#04101f" font-size="14" font-weight="700" text-anchor="middle">3</text>
+    <text x="60" y="34" fill="#eef3ff" font-size="16" font-weight="700">SparkPass</text>
+    <text x="60" y="51" fill="#6b7896" font-size="10.5">ERC-1155 SBT · EIP-712</text>
+    <text x="20" y="90" fill="#cfe0ff" font-size="12">✓ Consume 1 gas use</text>
+    <text x="20" y="113" fill="#cfe0ff" font-size="12">✓ Rebate = fee × bps</text>
+    <text x="20" y="136" fill="#cfe0ff" font-size="12">✓ Capped per user &amp; pool</text>
+    <text x="20" y="159" fill="#cfe0ff" font-size="12">✓ Nonce-safe, expirable</text>
+    <rect x="20" y="178" width="188" height="52" rx="12" fill="#38e1ff" fill-opacity="0.08" stroke="#38e1ff" stroke-opacity="0.3"/>
+    <text x="30" y="199" fill="#38e1ff" font-size="10.5" font-weight="600">RebatePaid +$0.20 → user</text>
+    <text x="30" y="218" fill="#9aa8c7" font-size="10">USDC rebate, same transaction</text>
+  </g>
+
+  <!-- arrow 3 (gap 864..940) -->
+  <line x1="870" y1="292" x2="932" y2="292" stroke="#78b4ff" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="902" y="280" fill="#6b7896" font-size="10" text-anchor="middle">trade flow</text>
+
+  <!-- column 4: partner (940..1152) -->
+  <g transform="translate(940,168)">
+    <rect width="212" height="252" rx="22" fill="#0d1428" stroke="#94b2ff" stroke-opacity="0.18"/>
+    <circle cx="34" cy="36" r="16" fill="#1b2545" stroke="#78b4ff" stroke-opacity="0.4"/>
+    <text x="34" y="41" fill="#cfe0ff" font-size="14" font-weight="700" text-anchor="middle">4</text>
+    <text x="60" y="34" fill="#eef3ff" font-size="16" font-weight="700">Partner dApp</text>
+    <text x="60" y="51" fill="#6b7896" font-size="10.5">Helix / RWA / …</text>
+    <text x="20" y="92" fill="#9aa8c7" font-size="12">① Execute real trade</text>
+    <text x="20" y="116" fill="#9aa8c7" font-size="12">② Pay 0.1–0.2% fee</text>
+    <text x="20" y="140" fill="#9aa8c7" font-size="12">③ 40% to fee recipient</text>
+    <rect x="20" y="166" width="172" height="62" rx="12" fill="#ffffff" fill-opacity="0.04" stroke="#94b2ff" stroke-opacity="0.2"/>
+    <text x="30" y="188" fill="#6b7896" font-size="9.5">$500 trade → $1.00 fee</text>
+    <text x="30" y="204" fill="#6b7896" font-size="9.5">40% fee recipient = $0.40</text>
+    <text x="30" y="220" fill="#ffb454" font-size="10" font-weight="600">20% rebate = $0.20</text>
+  </g>
+
+  <!-- bottom flow bar -->
+  <g transform="translate(48,452)">
+    <rect width="1104" height="64" rx="18" fill="#0b1224" stroke="#94b2ff" stroke-opacity="0.16"/>
+    <text x="26" y="27" fill="#6b7896" font-size="10.5" letter-spacing="1.6">THE ECONOMICS</text>
+    <text x="26" y="48" fill="#eef3ff" font-size="13">Gas ≈ <tspan fill="#38e1ff" font-weight="700">$0.0002</tspan>   ·   Trading fee <tspan fill="#eef3ff" font-weight="700">0.20%</tspan>   ·   Fee recipient share <tspan fill="#ffb454" font-weight="700">40%</tspan>   ·   Rebate <tspan fill="#ffb454" font-weight="700">20% = $0.20</tspan>   ·   Finality <tspan fill="#38e1ff" font-weight="700">0.59s</tspan></text>
+    <text x="1078" y="44" fill="#6b7896" font-size="11" text-anchor="end" font-family="monospace">contracts/src/SparkPass.sol</text>
+  </g>
+</svg>
