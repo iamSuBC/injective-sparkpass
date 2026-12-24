@@ -19,7 +19,7 @@ export const zh = {
 
   // Landing — hero
   'hero.eyebrow': 'SEASON 0 · INJECTIVE 生态体验券',
-  'hero.title1': '不撒币，',
+  'hero.title1': '不空投，',
   'hero.title2': '发体验券。',
   'hero.sub1': 'SparkPass 把 Gas 补贴和手续费返现做成一张链上券：',
   'hero.sub2': '新用户零成本体验 Injective dApp，项目方按核销付费。',
@@ -349,7 +349,7 @@ export const zh = {
 
   // Footer / toasts
   'footer.sub': 'Injective 体验券 · 概念 demo',
-  'footer.p1': '不撒币，发体验券。演示账本保存在浏览器本地，可在「链上账本」一键重置；合约源码与 27 个测试见 ',
+  'footer.p1': '不空投，发体验券。演示账本保存在浏览器本地，可在「链上账本」一键重置；合约源码与 27 个测试见 ',
   'footer.p2': '，非投资建议。',
   'toast.dismiss': '关闭提示',
 

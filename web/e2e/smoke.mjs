@@ -60,7 +60,7 @@ await runSection('desktop · visitor journey', async () => {
 
   await page.goto(base, { waitUntil: 'networkidle' });
   check('page title', (await page.title()).includes('SparkPass'));
-  check('landing headline', (await page.locator('.hero-title').innerText()).includes('不撒币'));
+  check('landing headline', (await page.locator('.hero-title').innerText()).includes('不空投'));
 
   // --- guide pill starts at 0/3
   await page.waitForSelector('.guide__pill');
@@ -171,10 +171,10 @@ await runSection('multilingual · 13 languages + RTL', async () => {
   // --- Chinese
   await pickLanguage(page, '中文');
   await page.waitForFunction(() => document.documentElement.lang === 'zh-CN');
-  check('menu switches to Chinese', (await page.locator('.hero-title').innerText()).includes('不撒币'));
+  check('menu switches to Chinese', (await page.locator('.hero-title').innerText()).includes('不空投'));
   check('title switches to Chinese', (await page.title()).includes('体验券'));
   await page.reload({ waitUntil: 'networkidle' });
-  check('language choice survives reload', (await page.locator('.hero-title').innerText()).includes('不撒币'));
+  check('language choice survives reload', (await page.locator('.hero-title').innerText()).includes('不空投'));
 
   // --- Japanese
   await pickLanguage(page, '日本語');

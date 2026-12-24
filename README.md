@@ -1,6 +1,6 @@
 # SparkPass · Injective 体验券
 
-**不撒币，发体验券。**
+**不空投，发体验券。**
 
 **简体中文** | [English](README.en.md)
 

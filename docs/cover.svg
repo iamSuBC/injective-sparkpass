@@ -59,7 +59,7 @@
   </g>
 
   <!-- headline -->
-  <text x="62" y="274" fill="#eef3ff" font-size="84" font-weight="700" letter-spacing="-4">不撒币，</text>
+  <text x="62" y="274" fill="#eef3ff" font-size="84" font-weight="700" letter-spacing="-4">不空投，</text>
   <text x="62" y="366" fill="url(#grad)" font-size="84" font-weight="700" letter-spacing="-4">发体验券。</text>
   <text x="64" y="424" fill="#eef3ff" font-size="25" font-weight="600" letter-spacing="-0.4">Don't airdrop. Drop experience passes.</text>
   <text x="64" y="462" fill="#9aa8c7" font-size="16">Gas sponsorship + trading-fee rebates, wrapped in an on-chain pass.</text>
