@@ -120,7 +120,8 @@ forge script script/Deploy.s.sol \
   --private-key $PRIVATE_KEY --broadcast
 ```
 
-- Testnet EVM: Chain ID `1439`, RPC `https://k8s.testnet.json-rpc.injective.network/`; mainnet `1776`
+- Testnet EVM: Chain ID `1439`, RPC `https://k8s.testnet.json-rpc.injective.network/` (if it is temporarily down, public fallback `https://injectiveevm-testnet-rpc.polkachu.com`); mainnet `1776`
+- Testnet USDC (ERC-20, 6 decimals, verified on Blockscout): `0x0C382e685bbeeFE5d3d9C29e29E341fEE8E84C5d`
 - The testnet faucet is captcha-protected, so test INJ has to be claimed manually (official faucet, or Google Cloud Web3 Faucet with a Google login); testnet USDC comes from the Circle faucet (address per Injective docs, not hardcoded in this repo)
 - The contract uses no precompiles, so Anvil and Injective EVM behave the same
 
@@ -292,7 +293,8 @@ forge script script/Deploy.s.sol \
   --private-key $PRIVATE_KEY --broadcast
 ```
 
-- 测试网 EVM：Chain ID `1439`，RPC `https://k8s.testnet.json-rpc.injective.network/`；主网 `1776`
+- 测试网 EVM：Chain ID `1439`，RPC `https://k8s.testnet.json-rpc.injective.network/`（若临时故障，可用公共备用 `https://injectiveevm-testnet-rpc.polkachu.com`）；主网 `1776`
+- 测试网 USDC（ERC-20，6 位小数，已在 Blockscout 验证）：`0x0C382e685bbeeFE5d3d9C29e29E341fEE8E84C5d`
 - 测试网水龙头有验证码，需要手动领测试 INJ（官方 faucet，或 Google Cloud Web3 Faucet 用 Google 账号登录领取）；测试网 USDC 用 Circle faucet（地址以 Injective 文档为准，未硬编码进仓库）
 - 合约没有使用 precompile，Anvil 与 Injective EVM 行为一致
 
