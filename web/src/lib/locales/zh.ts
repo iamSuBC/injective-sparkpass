@@ -26,8 +26,8 @@ export const zh = {
   'hero.cta1': '领一张体验券',
   'hero.cta2': '看活动后台',
   'hero.trust1': "链上优惠券 · 不可转赠",
-  'hero.trust2': "手续费折扣返现",
-  'hero.trust3': "附赠 Gas 补贴",
+  'hero.trust2': "领券用券享减免",
+  'hero.trust3': "核销后才付费",
   'hero.chip': '1 张 SBT · 已上链',
   'stats.1': '网络 Gas 价格',
   'stats.2': '平均出块时间',
@@ -41,10 +41,10 @@ export const zh = {
   'step1.text': '连接钱包，领一张不可转赠的 SBT 体验券。每个地址每个活动限领 1 张，防女巫、防转卖。',
   'step1.tag': '用户 · 零门槛',
   'step2.title': '用券交易',
-  'step2.text': "在合作 dApp 下单并签一张 EIP-712 用券意图，券内优惠随之生效；附赠的 Gas 补贴由中继器代付。",
+  'step2.text': "在合作 dApp 使用优惠券下单，签一张 EIP-712 用券意图即可按券减免应付费用，由中继器代提交交易。",
   'step2.tag': '中继器 · 代付 Gas',
   'step3.title': '自动结算',
-  'step3.text': "合约核销优惠券并发放约定优惠（如 USDC 手续费返现）；活动预算按真实核销扣减，没用券不花钱。",
+  'step3.text': "合约核销这张优惠券并结算优惠金额；活动预算用一张扣一张，没核销的预算留在池子里。",
   'step3.tag': '项目方 · 按效果付费',
 
   // Landing — why not airdrop
@@ -72,7 +72,7 @@ export const zh = {
   'edge3.title': '40% 手续费分成',
   'edge3.text': 'Injective 交易费固定 40% 分给 fee recipient，60% 回购销毁。券方把这 40% 里的一部分返给用户，不碰协议费。',
   'edge4.title': '0.16 gwei · 0.59s',
-  'edge4.text': 'Gas 便宜到可以忽略。免 Gas 是体验问题，不是成本问题；真正的预算花在手续费返现上。',
+  'edge4.text': "0.16 gwei 的 Gas 价格和 0.59 秒出块，让每一张券的领取和核销成本极低、确认极快，小额优惠也能大规模发。",
 
   // Landing — CTA
   'cta.h2': '把下一笔空投预算，换成体验券。',

@@ -22,6 +22,15 @@ async function launchBrowser() {
   }
 }
 
+// Fonts are visual only; serving empty CSS keeps smoke runs immune to Google Fonts CDN stalls.
+async function newContext(browser, opts) {
+  const ctx = await browser.newContext(opts);
+  await ctx.route('https://fonts.googleapis.com/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'text/css', body: '' }),
+  );
+  return ctx;
+}
+
 const results = [];
 const errors = [];
 
@@ -51,7 +60,7 @@ const browser = await launchBrowser();
 // Desktop: full visitor journey
 // ---------------------------------------------------------------------------
 await runSection('desktop · visitor journey', async () => {
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'zh-CN' });
+  const ctx = await newContext(browser, { viewport: { width: 1440, height: 900 }, locale: 'zh-CN' });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(`pageerror: ${e}`));
   page.on('console', (m) => {
@@ -146,7 +155,7 @@ async function pickLanguage(page, label) {
 }
 
 await runSection('multilingual · 13 languages + RTL', async () => {
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'en-US' });
+  const ctx = await newContext(browser, { viewport: { width: 1440, height: 900 }, locale: 'en-US' });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(`i18n pageerror: ${e}`));
   page.on('console', (m) => {
@@ -299,7 +308,7 @@ await runSection('multilingual · browser auto-detect', async () => {
     { locale: 'ar-SA', lang: 'ar', dir: 'rtl', needle: 'لا توزيع مجاني' },
   ];
   for (const c of cases) {
-    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: c.locale });
+    const ctx = await newContext(browser, { viewport: { width: 1440, height: 900 }, locale: c.locale });
     const page = await ctx.newPage();
     page.on('pageerror', (e) => errors.push(`i18n pageerror: ${e}`));
     await page.goto(base, { waitUntil: 'networkidle' });
@@ -318,7 +327,7 @@ await runSection('multilingual · browser auto-detect', async () => {
 // Mobile: layout sanity at 390px
 // ---------------------------------------------------------------------------
 await runSection('mobile 390px · layout', async () => {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'zh-CN' });
+  const ctx = await newContext(browser, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'zh-CN' });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(`mobile pageerror: ${e}`));
   await page.goto(base, { waitUntil: 'networkidle' });
