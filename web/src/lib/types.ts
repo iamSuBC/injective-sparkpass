@@ -1,7 +1,20 @@
 export type View = 'home' | 'claim' | 'trade' | 'sponsor' | 'ledger';
 
-/** UI languages: Simplified Chinese (source), English, Japanese, Arabic (RTL), Vietnamese. */
-export type Lang = 'zh' | 'en' | 'ja' | 'ar' | 'vi';
+/** UI languages: Simplified Chinese (source), English, Japanese, Korean, Spanish, Portuguese, Russian, Turkish, French, Vietnamese, Indonesian, Hindi, Arabic (RTL). */
+export type Lang =
+  | 'zh'
+  | 'en'
+  | 'ja'
+  | 'ko'
+  | 'es'
+  | 'pt'
+  | 'ru'
+  | 'tr'
+  | 'fr'
+  | 'vi'
+  | 'id'
+  | 'hi'
+  | 'ar';
 
 /** Translations for non-Chinese locales; missing entries fall back to the base (Chinese) text. */
 export type Localized = Partial<Record<Exclude<Lang, 'zh'>, string>>;

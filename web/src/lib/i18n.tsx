@@ -13,6 +13,14 @@ import { en } from './locales/en';
 import { ja } from './locales/ja';
 import { ar } from './locales/ar';
 import { vi } from './locales/vi';
+import { ko } from './locales/ko';
+import { es } from './locales/es';
+import { pt } from './locales/pt';
+import { ru } from './locales/ru';
+import { tr } from './locales/tr';
+import { fr } from './locales/fr';
+import { id } from './locales/id';
+import { hi } from './locales/hi';
 
 export type { Lang, MessageKey };
 
@@ -28,15 +36,37 @@ export const LANGS: LangMeta[] = [
   { code: 'zh', label: '中文', short: '中' },
   { code: 'en', label: 'English', short: 'EN' },
   { code: 'ja', label: '日本語', short: '日' },
-  { code: 'ar', label: 'العربية', short: 'ع' },
+  { code: 'ko', label: '한국어', short: '한' },
+  { code: 'es', label: 'Español', short: 'ES' },
+  { code: 'pt', label: 'Português', short: 'PT' },
+  { code: 'ru', label: 'Русский', short: 'RU' },
+  { code: 'tr', label: 'Türkçe', short: 'TR' },
+  { code: 'fr', label: 'Français', short: 'FR' },
   { code: 'vi', label: 'Tiếng Việt', short: 'VI' },
+  { code: 'id', label: 'Bahasa Indonesia', short: 'ID' },
+  { code: 'hi', label: 'हिन्दी', short: 'हि' },
+  { code: 'ar', label: 'العربية', short: 'ع' },
 ];
 
-const DECKS: Record<Lang, Record<MessageKey, string>> = { zh, en, ja, ar, vi };
+const DECKS: Record<Lang, Record<MessageKey, string>> = { zh, en, ja, ko, es, pt, ru, tr, fr, vi, id, hi, ar };
 
 const STORAGE_KEY = 'sparkpass.lang.v1';
-const HTML_LANG: Record<Lang, string> = { zh: 'zh-CN', en: 'en', ja: 'ja', ar: 'ar', vi: 'vi' };
-const OTHER_LANGS: Exclude<Lang, 'zh'>[] = ['en', 'ja', 'ar', 'vi'];
+const HTML_LANG: Record<Lang, string> = {
+  zh: 'zh-CN',
+  en: 'en',
+  ja: 'ja',
+  ko: 'ko',
+  es: 'es',
+  pt: 'pt-BR',
+  ru: 'ru',
+  tr: 'tr',
+  fr: 'fr',
+  vi: 'vi',
+  id: 'id',
+  hi: 'hi',
+  ar: 'ar',
+};
+const OTHER_LANGS: Exclude<Lang, 'zh'>[] = ['en', 'ja', 'ar', 'vi', 'ko', 'es', 'pt', 'ru', 'tr', 'fr', 'id', 'hi'];
 
 /** Pick the translation for the current language, falling back to the base text. */
 export function loc(lang: Lang, base: string | undefined, i18n: Localized | undefined): string {
@@ -64,18 +94,32 @@ export function localize(key: MessageKey, vars?: Vars): { zh: string; i18n: Loca
   return { zh: translate('zh', key, vars), i18n };
 }
 
+const PREFIX_ORDER: Array<[string, Lang]> = [
+  ['zh', 'zh'],
+  ['ja', 'ja'],
+  ['ko', 'ko'],
+  ['vi', 'vi'],
+  ['ar', 'ar'],
+  ['es', 'es'],
+  ['pt', 'pt'],
+  ['ru', 'ru'],
+  ['tr', 'tr'],
+  ['fr', 'fr'],
+  ['id', 'id'],
+  ['hi', 'hi'],
+];
+
 function detectLang(): Lang {
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (saved && (LANGS as LangMeta[]).some((l) => l.code === saved)) return saved as Lang;
+    if (saved && LANGS.some((l) => l.code === saved)) return saved as Lang;
   } catch {
     /* storage unavailable — fall back to the browser language */
   }
   const nav = (typeof navigator !== 'undefined' ? navigator.language : 'zh').toLowerCase();
-  if (nav.startsWith('zh')) return 'zh';
-  if (nav.startsWith('ja')) return 'ja';
-  if (nav.startsWith('vi')) return 'vi';
-  if (nav.startsWith('ar')) return 'ar';
+  for (const [prefix, code] of PREFIX_ORDER) {
+    if (nav.startsWith(prefix)) return code;
+  }
   return 'en';
 }
 

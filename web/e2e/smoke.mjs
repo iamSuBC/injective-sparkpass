@@ -135,7 +135,8 @@ await runSection('desktop · visitor journey', async () => {
 });
 
 // ---------------------------------------------------------------------------
-// Multilingual: 5 languages (zh / en / ja / ar RTL / vi), menu picker, persistence
+// Multilingual: 13 languages (zh / en / ja / ko / es / pt / ru / tr / fr / vi /
+// id / hi / ar RTL), menu picker, persistence
 // ---------------------------------------------------------------------------
 async function pickLanguage(page, label) {
   await page.locator('.lang-toggle').click();
@@ -144,7 +145,7 @@ async function pickLanguage(page, label) {
   await page.waitForSelector('.lang-menu', { state: 'detached' });
 }
 
-await runSection('multilingual · 5 languages + RTL', async () => {
+await runSection('multilingual · 13 languages + RTL', async () => {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'en-US' });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(`i18n pageerror: ${e}`));
@@ -159,10 +160,10 @@ await runSection('multilingual · 5 languages + RTL', async () => {
   check('nav is English', (await page.locator('.nav-tab').first().innerText()).includes('Home'));
   check('title is English', (await page.title()).includes('Experience Pass'));
 
-  // language menu lists all five languages
+  // language menu lists all thirteen languages
   await page.locator('.lang-toggle').click();
   await page.waitForSelector('.lang-menu');
-  check('language menu offers 5 languages', (await page.locator('.lang-menu__item').count()) === 5);
+  check('language menu offers 13 languages', (await page.locator('.lang-menu__item').count()) === 13);
   await page.keyboard.press('Escape');
   await page.waitForSelector('.lang-menu', { state: 'detached', timeout: 2000 });
   check('Escape closes the language menu', true);
@@ -214,6 +215,35 @@ await runSection('multilingual · 5 languages + RTL', async () => {
   check('Vietnamese nav', (await page.locator('.nav-tab').first().innerText()).includes('Trang chủ'));
   check('Vietnamese page title', (await page.title()).includes('Vé trải nghiệm'));
 
+  // --- the remaining eight languages (Korean, Spanish, Portuguese, Russian,
+  //     Turkish, French, Indonesian, Hindi)
+  const moreLangs = [
+    { label: '한국어', name: 'Korean', code: 'ko', hero: '에어드랍 대신', nav: '홈', title: '체험 패스' },
+    { label: 'Español', name: 'Spanish', code: 'es', hero: 'Nada de airdrops', nav: 'Inicio', title: 'Pase de experiencia' },
+    { label: 'Português', name: 'Portuguese', code: 'pt-BR', hero: 'Nada de airdrop', nav: 'Início', title: 'Passe de experiência' },
+    { label: 'Русский', name: 'Russian', code: 'ru', hero: 'Никаких аирдропов', nav: 'Главная', title: 'Пропуск опыта' },
+    { label: 'Türkçe', name: 'Turkish', code: 'tr', hero: 'Airdrop dağıtma', nav: 'Ana sayfa', title: 'Deneyim Bileti' },
+    { label: 'Français', name: 'French', code: 'fr', hero: 'Distribuez des pass', nav: 'Accueil', title: 'Pass expérience' },
+    { label: 'Bahasa Indonesia', name: 'Indonesian', code: 'id', hero: 'Jangan airdrop', nav: 'Beranda', title: 'Pass Pengalaman' },
+    { label: 'हिन्दी', name: 'Hindi', code: 'hi', hero: 'एयरड्रॉप नहीं', nav: 'होम', title: 'एक्सपीरियंस पास' },
+  ];
+  for (const l of moreLangs) {
+    await pickLanguage(page, l.label);
+    await page.waitForFunction((code) => document.documentElement.lang === code, l.code);
+    check(`${l.name} html lang`, (await page.evaluate(() => document.documentElement.lang)) === l.code);
+    check(`${l.name} dir is ltr`, (await page.evaluate(() => document.documentElement.dir)) === 'ltr');
+    check(`${l.name} hero title`, (await page.locator('.hero-title').innerText()).includes(l.hero));
+    check(`${l.name} nav`, (await page.locator('.nav-tab').first().innerText()).includes(l.nav));
+    check(`${l.name} page title`, (await page.title()).includes(l.title));
+  }
+
+  // --- Korean survives a reload
+  await pickLanguage(page, '한국어');
+  await page.waitForFunction(() => document.documentElement.lang === 'ko');
+  await page.reload({ waitUntil: 'networkidle' });
+  check('Korean survives reload', (await page.locator('.hero-title').innerText()).includes('에어드랍 대신'));
+  check('Korean html lang after reload', (await page.evaluate(() => document.documentElement.lang)) === 'ko');
+
   // --- back to English and walk the whole flow in English
   await pickLanguage(page, 'English');
   await page.waitForFunction(() => document.documentElement.lang === 'en');
@@ -252,13 +282,21 @@ await runSection('multilingual · 5 languages + RTL', async () => {
 });
 
 // ---------------------------------------------------------------------------
-// Browser language auto-detection (ja-JP / ar-SA / vi-VN)
+// Browser language auto-detection (all non-English locales)
 // ---------------------------------------------------------------------------
 await runSection('multilingual · browser auto-detect', async () => {
   const cases = [
     { locale: 'ja-JP', lang: 'ja', dir: 'ltr', needle: '体験パス' },
-    { locale: 'ar-SA', lang: 'ar', dir: 'rtl', needle: 'لا توزيع مجاني' },
+    { locale: 'ko-KR', lang: 'ko', dir: 'ltr', needle: '에어드랍 대신' },
+    { locale: 'es-ES', lang: 'es', dir: 'ltr', needle: 'Nada de airdrops' },
+    { locale: 'pt-BR', lang: 'pt-BR', dir: 'ltr', needle: 'Nada de airdrop' },
+    { locale: 'ru-RU', lang: 'ru', dir: 'ltr', needle: 'Никаких аирдропов' },
+    { locale: 'tr-TR', lang: 'tr', dir: 'ltr', needle: 'Airdrop dağıtma' },
+    { locale: 'fr-FR', lang: 'fr', dir: 'ltr', needle: 'Distribuez des pass' },
     { locale: 'vi-VN', lang: 'vi', dir: 'ltr', needle: 'Đừng airdrop' },
+    { locale: 'id-ID', lang: 'id', dir: 'ltr', needle: 'Jangan airdrop' },
+    { locale: 'hi-IN', lang: 'hi', dir: 'ltr', needle: 'एयरड्रॉप नहीं' },
+    { locale: 'ar-SA', lang: 'ar', dir: 'rtl', needle: 'لا توزيع مجاني' },
   ];
   for (const c of cases) {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: c.locale });
@@ -311,6 +349,11 @@ await runSection('mobile 390px · layout', async () => {
   await page.waitForSelector('.lang-menu');
   const menuBox = await page.locator('.lang-menu').boundingBox();
   check('language menu fits on mobile', Boolean(menuBox) && menuBox.x >= 0 && menuBox.x + menuBox.width <= 390);
+  check(
+    '13-language menu stays inside the mobile viewport',
+    Boolean(menuBox) && menuBox.y >= 0 && menuBox.y + menuBox.height <= 844,
+    menuBox ? `${Math.round(menuBox.y)}..${Math.round(menuBox.y + menuBox.height)}` : 'no box',
+  );
   await page.locator('.lang-menu__item', { hasText: 'العربية' }).click();
   await page.waitForFunction(() => document.documentElement.lang === 'ar');
   check('mobile switches to Arabic RTL', (await page.evaluate(() => document.documentElement.dir)) === 'rtl');
@@ -320,6 +363,17 @@ await runSection('mobile 390px · layout', async () => {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     check(`no horizontal overflow on Arabic ${label}`, overflow === 0, `${overflow}px`);
   }
+
+  // Korean on a phone: home renders and does not overflow
+  await page.locator('.lang-toggle').click();
+  await page.waitForSelector('.lang-menu');
+  await page.locator('.lang-menu__item', { hasText: '한국어' }).click();
+  await page.waitForFunction(() => document.documentElement.lang === 'ko');
+  await page.locator('.nav-tab').first().click();
+  await page.waitForSelector('.hero-title');
+  check('mobile switches to Korean', (await page.locator('.hero-title').innerText()).includes('에어드랍 대신'));
+  const koOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  check('no horizontal overflow on Korean home (mobile)', koOverflow === 0, `${koOverflow}px`);
   await ctx.close();
 });
 
