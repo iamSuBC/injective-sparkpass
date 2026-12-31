@@ -110,6 +110,19 @@ settle tx: 0x0e21a9a6...  block: 6  gasUsed: 193900
 getUserCoupon → (claimed=true, gasUsed=1, rebateEarned=400000)   # 0.4 USDC rebate received
 ```
 
+### Live on Injective Testnet
+
+SparkPass is deployed on Injective EVM Testnet (chainId `1439`) with three seeded demo campaigns:
+
+| Contract | Address | Source |
+|---|---|---|
+| SparkPass | `0x796bB1F4FB9598a163139674fBdfADB925f9DCA6` | [verified](https://testnet.blockscout.injective.network/address/0x796bB1F4FB9598a163139674fBdfADB925f9DCA6) |
+| MockUSDC (demo, 6 decimals) | `0x0632F5DA37dC34906FBea34f2415716D17BC78F9` | [verified](https://testnet.blockscout.injective.network/address/0x0632F5DA37dC34906FBea34f2415716D17BC78F9) |
+
+- Campaigns 1–3 are active on-chain (100 USDC rebate budget + 0.02 INJ gas budget each, relayer authorized for the deployer).
+- Full deployment record with all transaction hashes: [`deployments/injective-testnet.json`](deployments/injective-testnet.json).
+- The web demo is still a simulated ledger; wiring its buttons to this deployed contract (wallet connect + relayer) is the next step.
+
 ### Deploying to Injective Testnet
 
 ```bash
@@ -141,6 +154,7 @@ forge script script/Deploy.s.sol \
 │   ├── ci.yml                 # forge fmt/test + web build + e2e
 │   ├── deploy-pages.yml       # auto-deploy the web demo to GitHub Pages
 │   └── deploy-vercel.yml      # auto-deploy the web demo to Vercel
+├── deployments/              # on-chain deployment records (testnet addresses + tx hashes)
 ├── docs/
 │   ├── flow.svg, flow-en.svg  # flow diagrams (zh / en); cover.svg = og card
 │   └── screenshots/
@@ -156,11 +170,11 @@ forge script script/Deploy.s.sol \
 - **Depends on partners**: rebates rely on partner dApp order flow and fee-recipient settings; the trades in `web/` are simulated.
 - **No native feegrant / CypherOS privacy**: researched but out of scope for this demo (CypherOS is testnet-only, shielded transfers for INJ/USDC only, docs incomplete).
 - **Compliance**: the pass is a marketing perk, not an investment product or security; SBT is non-transferable; confirm prepaid / marketing rules before mainnet.
-- **Demo ≠ mainnet**: `web/` is a simulated ledger; contracts are tested and ran for real on local Anvil, but have not been deployed to Injective Testnet yet (faucet requires a manual captcha).
+- **Demo ≠ mainnet**: `web/` is a simulated ledger; the contracts are tested locally and deployed on Injective Testnet (see above, demo MockUSDC), not on mainnet yet.
 
 ## Roadmap
 
-1. Deploy to Injective Testnet + event indexer + relayer service (sponsor, verify signatures, meter gas, settle rebates)
+1. ~~Deploy to Injective Testnet~~ (done) + event indexer + relayer service (sponsor, verify signatures, meter gas, settle rebates)
 2. Native `x/feegrant` gas-free edition: claim on EVM → use the fee grant on the native layer with the same address
 3. Integrate real Exchange order flow: relayer places orders with `feeRecipient` set to the campaign pool so the 40% share flows back into the rebate pool automatically
 4. Sybil resistance and risk control: device / personhood / on-chain behaviour scoring; rebates weighted by net fees and holding time
@@ -284,6 +298,19 @@ settle tx: 0x0e21a9a6...  block: 6  gasUsed: 193900
 getUserCoupon → (claimed=true, gasUsed=1, rebateEarned=400000)   # 0.4 USDC 返现到账
 ```
 
+### 已部署到 Injective 测试网
+
+SparkPass 已部署在 Injective EVM 测试网（chainId `1439`），并已建好 3 个演示活动：
+
+| 合约 | 地址 | 源码 |
+|---|---|---|
+| SparkPass | `0x796bB1F4FB9598a163139674fBdfADB925f9DCA6` | [已验证](https://testnet.blockscout.injective.network/address/0x796bB1F4FB9598a163139674fBdfADB925f9DCA6) |
+| MockUSDC（演示用，6 位小数） | `0x0632F5DA37dC34906FBea34f2415716D17BC78F9` | [已验证](https://testnet.blockscout.injective.network/address/0x0632F5DA37dC34906FBea34f2415716D17BC78F9) |
+
+- 活动 1–3 已链上生效（各 100 USDC 返现预算 + 0.02 INJ gas 预算，部署者地址已授权为中继器）。
+- 完整部署记录（含全部交易哈希）见 [`deployments/injective-testnet.json`](deployments/injective-testnet.json)。
+- 网页目前仍是模拟账本；把页面按钮接到这份已部署合约（钱包连接 + 中继器）是下一步。
+
 ### 部署到 Injective 测试网
 
 ```bash
@@ -315,6 +342,7 @@ forge script script/Deploy.s.sol \
 │   ├── ci.yml                 # forge fmt/test + web build + e2e
 │   ├── deploy-pages.yml       # 自动部署 web 演示到 GitHub Pages
 │   └── deploy-vercel.yml      # 自动部署 web 演示到 Vercel
+├── deployments/              # on-chain deployment records (testnet addresses + tx hashes)
 ├── docs/
 │   ├── flow.svg, flow-en.svg  # 中/英流程图；cover.svg 为分享卡源文件
 │   └── screenshots/
@@ -330,11 +358,11 @@ forge script script/Deploy.s.sol \
 - **依赖合作方**：返现依赖合作 dApp 的订单流与 fee recipient 设置；web 里的交易是模拟盘。
 - **未做原生 feegrant / CypherOS 隐私**：调研过但不在本 demo 实现范围内（CypherOS 目前只有测试网、仅 INJ/USDC 屏蔽转账，文档未齐）。
 - **合规**：券是营销权益，不是投资品 / 证券；SBT 不可转赠；主网前需确认预付 / 营销相关合规。
-- **演示 ≠ 主网**：web 端是模拟账本；合约已测试并在本地 Anvil 真实执行，但尚未部署到 Injective 测试网（水龙头需要人工验证码）。
+- **演示 ≠ 主网**：web 端是模拟账本；合约已通过测试并在 Injective 测试网真实部署（见上文，演示用 MockUSDC），尚未上主网。
 
 ## Roadmap
 
-1. 部署 Injective 测试网 + 事件 indexer + 中继器服务（代付、验签、Gas 计量、返现结算）
+1. ~~部署 Injective 测试网~~（已完成）+ 事件 indexer + 中继器服务（代付、验签、Gas 计量、返现结算）
 2. 原生 `x/feegrant` 免 Gas 版：EVM 领券 → 同一地址在原生层使用 fee grant
 3. 接真实 Exchange 订单流：relayer 下单 + `feeRecipient` 设成活动池，40% 分成自动进返现池
 4. 防女巫与风控：设备 / 人格 / 链上行为评分，返现按净手续费与持仓时间加权

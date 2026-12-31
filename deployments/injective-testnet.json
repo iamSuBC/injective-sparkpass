@@ -1,0 +1,93 @@
+{
+  "network": "Injective EVM Testnet",
+  "chainId": 1439,
+  "rpc": "https://injectiveevm-testnet-rpc.polkachu.com",
+  "explorer": "https://testnet.blockscout.injective.network",
+  "deployedAt": "2026-12-31",
+  "deployer": "0x8D3Bb000D72C2510b3D526d885b05cBC05376672",
+  "contracts": {
+    "SparkPass": {
+      "address": "0x796bB1F4FB9598a163139674fBdfADB925f9DCA6",
+      "verified": true
+    },
+    "MockUSDC": {
+      "address": "0x0632F5DA37dC34906FBea34f2415716D17BC78F9",
+      "verified": true,
+      "note": "demo USDC (6 decimals, freely minted for the testnet demo)"
+    }
+  },
+  "campaigns": [
+    {
+      "id": 1,
+      "name": "新手体验券",
+      "partner": "SparkPass Genesis",
+      "freeGasUses": 3,
+      "rebateBps": 2000,
+      "claimLimit": 500,
+      "gasBudgetInj": "0.02",
+      "rebateBudgetUsdc": "100"
+    },
+    {
+      "id": 2,
+      "name": "Helix 首单券",
+      "partner": "Helix DEX",
+      "freeGasUses": 2,
+      "rebateBps": 3000,
+      "claimLimit": 300,
+      "gasBudgetInj": "0.02",
+      "rebateBudgetUsdc": "100"
+    },
+    {
+      "id": 3,
+      "name": "RWA 体验券",
+      "partner": "Injective RWA",
+      "freeGasUses": 1,
+      "rebateBps": 1500,
+      "claimLimit": 200,
+      "gasBudgetInj": "0.02",
+      "rebateBudgetUsdc": "100"
+    }
+  ],
+  "transactions": [
+    {
+      "step": "deploy MockUSDC",
+      "hash": "0xfb53d823d28c5f3d1e348780c09e6aec95d0605dfb4c14156b8da8ca7300a821"
+    },
+    {
+      "step": "deploy SparkPass",
+      "hash": "0xe1a70a26fe01c3fb5887d1139ba1eccefe70eb0268e530ee43550dc23c6b2038"
+    },
+    {
+      "step": "MockUSDC.mint(deployer)",
+      "hash": "0xba88512bc2786014a8a44d6ce111e96ccac1f5cded185c5a98981de73a27f029"
+    },
+    {
+      "step": "MockUSDC.approve(SparkPass)",
+      "hash": "0xa0ebccb4a7f061065d3cc1723b99012a8ef977ef9540778868cc499cc3fed528"
+    },
+    {
+      "step": "createCampaign 1",
+      "hash": "0x0b4a10f9363639c55dd50e88625e03a19fef4705b122d055117c41cdf3287bd6"
+    },
+    {
+      "step": "setRelayer 1",
+      "hash": "0x6e9cd4f9ec9cec27e6959462807a98fe04bdb8643a1d3d0a858701a086dc9027"
+    },
+    {
+      "step": "createCampaign 2",
+      "hash": "0x29236812b097cb74f206bc85c6a4f5cd188583da9ccf4f3a5f9bd6f3fdb857c3"
+    },
+    {
+      "step": "setRelayer 2",
+      "hash": "0xd79294749aff5d3aa4d7ce0c0bbf812d1396d0b4671e3910705daf700bb15f1f"
+    },
+    {
+      "step": "createCampaign 3",
+      "hash": "0x0efe2dc015478392e590e31773982964709f52b37d71657bbba57d9e0f1c0a71"
+    },
+    {
+      "step": "setRelayer 3",
+      "hash": "0x9e19ada4a1263fd4466a8c02ec7a18fbc81178db6b5e908d0677ec6b5763642e"
+    }
+  ]
+}
